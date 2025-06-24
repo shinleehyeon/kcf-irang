@@ -1,12 +1,12 @@
 import { Controller, Get } from '@nestjs/common';
 
-@Controller('app')
-export class AppController {
+@Controller('root')
+export class RootController {
   constructor() {}
 
   @Get()
   async getRoot() {
-    return { message: 'Skills Stresser API developed by Sigmoid Labs.' };
+    return { message: 'Irang BE API' };
   }
 
   @Get('/health')
