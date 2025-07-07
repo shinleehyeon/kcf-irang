@@ -9,10 +9,10 @@ import { SwaggerTheme, SwaggerThemeNameEnum } from 'swagger-themes';
 
 const logger = new Logger('bootstrap');
 
-async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  const configService = app.get(ConfigService);
-
+async function ApiBootstrap(
+  app: NestExpressApplication,
+  configService: ConfigService,
+) {
   app.use(cookieParser());
   app.useGlobalPipes(
     new ValidationPipe({
@@ -39,7 +39,12 @@ async function bootstrap() {
     ],
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
   });
+}
 
+async function SwaggerBootstrap(
+  app: NestExpressApplication,
+  configService: ConfigService,
+) {
   const swaggerTheme = new SwaggerTheme().getBuffer(SwaggerThemeNameEnum.DARK);
 
   const config = new DocumentBuilder()
@@ -59,6 +64,14 @@ async function bootstrap() {
     customfavIcon: 'https://s3.juany.dev/pkg/imgs/sigmd/favicon.png',
     customSiteTitle: 'NestJs API Swagger',
   });
+}
+
+async function bootstrap() {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const configService = app.get(ConfigService);
+
+  await ApiBootstrap(app, configService);
+  await SwaggerBootstrap(app, configService);
 
   await app.listen(+configService.get('PORT'), () => {
     logger.log(`Server is running on port ${configService.get('PORT')}`);

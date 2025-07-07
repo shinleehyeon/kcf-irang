@@ -4,13 +4,13 @@ import { Controller, Get } from '@nestjs/common';
 export class RootController {
   constructor() {}
 
-  @Get()
-  async getRoot() {
-    return { message: 'Irang BE API' };
+  @Get('/')
+  getRoot() {
+    return 'Hello World';
   }
 
   @Get('/health')
-  async getHealth() {
-    return { status: 'ok' };
+  healthCheck() {
+    return 'OK';
   }
 }
