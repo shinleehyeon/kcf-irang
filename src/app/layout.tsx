@@ -8,7 +8,6 @@ const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
   title: "이랑 대시보드",
-  description: "부원 관리 시스템",
 }
 
 export default function RootLayout({
@@ -19,7 +18,7 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body className={inter.className}>
-        <SidebarProvider>
+        <SidebarProvider defaultOpen={true}>
           <AppSidebar />
           <SidebarInset>
             {children}
