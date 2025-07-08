@@ -9,40 +9,36 @@ interface MemberCardProps {
 
 function MemberCard({ member }: MemberCardProps) {
   return (
-    <div className="flex items-center gap-3 p-4 rounded-lg border hover:bg-accent transition-colors cursor-pointer">
-      <Avatar className="h-12 w-12">
+    <div className="group flex items-center gap-3 p-4 rounded-lg border hover:bg-accent  transition-all duration-300 cursor-pointer">
+      <Avatar className="h-12 w-12 transition-all duration-300 group-hover:ring-2 group-hover:ring-blue-200 group-hover:ring-offset-2">
         <AvatarImage src="" alt={member.name} />
-        <AvatarFallback className="bg-muted">
+        <AvatarFallback className="bg-muted group-hover:bg-blue-100 transition-colors duration-300">
           {member.name.slice(0, 2)}
         </AvatarFallback>
       </Avatar>
-      
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <h3 className="font-medium truncate">{member.name}</h3>
+          <h3 className="font-medium truncate transition-colors duration-300">{member.name}</h3>
         </div>
-        
         <div className="flex items-center gap-2 mt-1">
           {member.status && (
-            <Badge 
-              variant="secondary" 
-              className={`text-xs ${
-                member.status === "Normal" 
-                  ? "bg-green-100 text-green-700" 
-                  : "bg-yellow-100 text-yellow-700"
+            <Badge
+              variant="secondary"
+              className={`text-xs transition-all duration-300 group-hover:shadow-sm ${
+                member.status === "활성"
+                  ? "bg-green-100 text-green-700 group-hover:bg-green-200 group-hover:text-green-800"
+                  : "bg-yellow-100 text-yellow-700 group-hover:bg-yellow-200 group-hover:text-yellow-800"
               }`}
             >
               {member.status}
             </Badge>
           )}
-          
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <User className="h-3 w-3" />
+          <div className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-gray-600 transition-colors duration-300">
+            <User className="h-3 w-3 transition-colors duration-300" />
             <span>{member.age}</span>
           </div>
-          
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Calendar className="h-3 w-3" />
+          <div className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-gray-600 transition-colors duration-300">
+            <Calendar className="h-3 w-3 transition-colors duration-300" />
             <span>{member.lastSeen}</span>
           </div>
         </div>

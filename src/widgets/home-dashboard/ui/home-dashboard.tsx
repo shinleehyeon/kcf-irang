@@ -9,7 +9,7 @@ export function HomeDashboard() {
       <div className="flex flex-col gap-4">
         <div className="flex items-baseline gap-1">
           <h1 className="text-3xl font-bold">환아</h1>
-          <span className="text-xl text-muted-foreground ml-2">6명</span>
+          <span className="text-xl text-muted-foreground ml-2">5명</span>
         </div>
         <div className="relative max-w-md">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

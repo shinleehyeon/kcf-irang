@@ -1,0 +1,1 @@
+export { PatientManagePage } from './ui'
