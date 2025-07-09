@@ -6,8 +6,10 @@ import {
   Table,
   ForeignKey,
   BelongsTo,
+  HasMany,
 } from 'sequelize-typescript';
 import { Group } from './groups.entity';
+import { UploadFile } from '../uploads/upload-files.entity';
 
 @Table({
   tableName: 'childs',
@@ -92,6 +94,9 @@ export class Child extends Model {
     allowNull: true,
   })
   trainingEndDate: Date | null;
+
+  @HasMany(() => UploadFile)
+  uploadFiles: UploadFile[];
 
   @Column({
     type: DataType.DATE,
