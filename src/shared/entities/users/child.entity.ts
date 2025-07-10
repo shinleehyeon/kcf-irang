@@ -10,6 +10,7 @@ import {
 } from 'sequelize-typescript';
 import { Group } from './groups.entity';
 import { UploadFile } from '../uploads/upload-files.entity';
+import { EmotionQuizAttempt } from '../training/1_cognition/attempt.entity';
 
 @Table({
   tableName: 'childs',
@@ -97,6 +98,9 @@ export class Child extends Model {
 
   @HasMany(() => UploadFile)
   uploadFiles: UploadFile[];
+
+  @HasMany(() => EmotionQuizAttempt)
+  emotionQuizAttempts: EmotionQuizAttempt[];
 
   @Column({
     type: DataType.DATE,
