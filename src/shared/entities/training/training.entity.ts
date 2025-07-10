@@ -7,6 +7,7 @@ import {
   ForeignKey,
   BelongsTo,
   HasOne,
+  HasMany,
 } from 'sequelize-typescript';
 import { Child } from '../users/child.entity';
 import { EmotionQuizAttempt } from './1_cognition/attempt.entity';
@@ -65,8 +66,8 @@ export class TrainingSession extends Model {
   @HasOne(() => ReactionSession)
   reactionSession: ReactionSession | null;
 
-  @HasOne(() => Expression)
-  expressionSession: Expression | null;
+  @HasMany(() => Expression)
+  expressionSessions: Expression[] | null;
 
   @Column({
     type: DataType.INTEGER,
