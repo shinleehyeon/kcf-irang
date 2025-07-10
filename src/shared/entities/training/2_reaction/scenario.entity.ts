@@ -1,4 +1,13 @@
-import { Model, Column, DataType, PrimaryKey, Table } from 'sequelize-typescript';
+import {
+  Model,
+  Column,
+  DataType,
+  PrimaryKey,
+  Table,
+  ForeignKey,
+  BelongsTo,
+} from 'sequelize-typescript';
+import { ReactionSession } from './session.entity';
 
 @Table({
   tableName: 'reaction_scenario',
@@ -12,9 +21,39 @@ export class ReactionScenario extends Model {
   })
   uuid: string;
 
+  @ForeignKey(() => ReactionSession)
+  @Column({
+    type: DataType.UUID,
+    allowNull: false,
+  })
+  reactionSessionId: string;
+
+  @BelongsTo(() => ReactionSession)
+  reactionSession: ReactionSession;
+
   @Column({
     type: DataType.STRING,
     allowNull: false,
   })
-  name: string;
+  summary: string;
+
+  @Column({
+    type: DataType.FLOAT,
+    allowNull: true,
+  })
+  accuracy: number;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: false,
+    defaultValue: DataType.NOW,
+  })
+  createdAt: Date;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: false,
+    defaultValue: DataType.NOW,
+  })
+  updatedAt: Date;
 }

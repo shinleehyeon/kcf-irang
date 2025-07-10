@@ -48,6 +48,12 @@ export class TrainingSession extends Model {
   endTime: Date | null;
 
   @Column({
+    type: DataType.INTEGER,
+    allowNull: false,
+  })
+  stageNumber: number;
+
+  @Column({
     type: DataType.ENUM('cognition', 'reaction', 'expression'),
     allowNull: false,
   })
