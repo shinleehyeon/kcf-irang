@@ -4,4 +4,4 @@ class Prompts(JsonHandler):
     def __init__(self):
         super().__init__("./prompts/prompts.json", [])
         prompts = self.read()
-        self.scinario_prompt = prompts["scinario"]
+        self.scenario_prompt = prompts["scenario"]
