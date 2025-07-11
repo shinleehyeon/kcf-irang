@@ -12,10 +12,10 @@ export class AuthService {
 
   async signIn(signInDto: SignInDto) {
     const { id, mode } = signInDto;
-    let role: 'child' | 'parent' | 'doctor', user: any;
+    let role: 'child' | 'parents' | 'doctor', user: any;
 
     if (mode === 'child') {
-      user = await this.childService.findChildById(id);
+      user = await this.childService.findChildById(id, id, 'child', true);
       role = 'child';
     } else if (mode === 'manager') {
       user = await this.managerService.findManagerById(id);

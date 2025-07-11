@@ -16,7 +16,7 @@ export class ManagerGuard implements CanActivate {
       throw new UnauthorizedException('인증 정보가 없습니다.');
     }
 
-    if (cookies.role !== 'manager') {
+    if (cookies.role !== 'parents' && cookies.role !== 'doctor') {
       throw new UnauthorizedException(
         '의료진 / 보호자 계정 외에는 접근할 수 없습니다.',
       );

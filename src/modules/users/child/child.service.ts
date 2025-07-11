@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Child } from 'src/shared/entities/users/child.entity';
 import { Op } from 'sequelize';
@@ -12,6 +16,54 @@ export class ChildService {
     private childModel: typeof Child,
   ) {}
 
+  private async validateRequest(
+    viewerId: string,
+    viewerRole: string,
+    childId?: string,
+    childUuid?: string,
+  ) {
+    if (viewerRole === 'doctor') {
+      return true;
+    }
+
+    if (viewerRole !== 'parents') {
+      return false;
+    }
+
+    if (!childId && !childUuid) {
+      throw new InternalServerErrorException('Child ID or UUID is required');
+    }
+
+    const child = await this.findChildByIdOrUuid(childId, childUuid);
+    if (!child) {
+      throw new BadRequestException('Child not found');
+    }
+
+    if (child.parentId !== viewerId) {
+      throw new BadRequestException(
+        'You are not authorized to access this child',
+      );
+    }
+
+    return true;
+  }
+
+  private async findChildByIdOrUuid(childId?: string, childUuid?: string) {
+    if (childId) {
+      return await this.childModel.findOne({
+        where: { id: childId },
+      });
+    }
+
+    if (childUuid) {
+      return await this.childModel.findOne({
+        where: { uuid: childUuid },
+      });
+    }
+
+    return null;
+  }
+
   async createChild(createChildDto: CreateChildDto) {
     const child = await this.childModel.create({
       ...createChildDto,
@@ -22,25 +74,55 @@ export class ChildService {
     return child;
   }
 
-  async findChildByUUID(uuid: string) {
+  async findChildByUUID(uuid: string, viewerId: string, viewerRole: string) {
+    if (!(await this.validateRequest(viewerId, viewerRole, undefined, uuid))) {
+      throw new BadRequestException(
+        'You are not authorized to access this child',
+      );
+    }
+
     const child = await this.childModel.findOne({
       where: { uuid },
     });
     return child;
   }
 
-  async findChildById(id: string) {
+  async findChildById(
+    id: string,
+    viewerId: string,
+    viewerRole: string,
+    flag: boolean = false,
+  ) {
+    if (!flag && !(await this.validateRequest(viewerId, viewerRole, id))) {
+      throw new BadRequestException(
+        'You are not authorized to access this child',
+      );
+    }
+
     const child = await this.childModel.findOne({
       where: { id },
     });
     return child;
   }
 
-  async findAllChilds(page: number = 1, limit: number = 12) {
+  async findAllChilds(
+    page: number = 1,
+    limit: number = 12,
+    viewerId: string,
+    viewerRole: string,
+  ) {
+    let whereClause = {};
+
+    if (viewerRole == 'parents') {
+      whereClause = { parentId: viewerId };
+    }
+
     const { count, rows } = await this.childModel.findAndCountAll({
+      where: whereClause,
       limit,
       offset: (page - 1) * limit,
     });
+
     return {
       items: rows.map((row) => row.get({ plain: true })),
       totalCount: count,
@@ -49,9 +131,21 @@ export class ChildService {
     };
   }
 
-  async searchChildsByName(name: string, page: number = 1, limit: number = 12) {
+  async searchChildsByName(
+    name: string,
+    page: number = 1,
+    limit: number = 12,
+    viewerId: string,
+    viewerRole: string,
+  ) {
+    let whereClause = {};
+
+    if (viewerRole == 'parents') {
+      whereClause = { parentId: viewerId };
+    }
+
     const { count, rows } = await this.childModel.findAndCountAll({
-      where: { name: { [Op.like]: `%${name}%` } },
+      where: { ...whereClause, name: { [Op.like]: `%${name}%` } },
       limit,
       offset: (page - 1) * limit,
     });
@@ -78,7 +172,7 @@ export class ChildService {
     }
 
     await child.update(updateChildDto);
-    return { message: 'success' };
+    return child;
   }
 
   async updateTrainingStatus(
