@@ -9,8 +9,6 @@ import { UpdateManagerDto } from '../dto/manager/update-manager.dto';
 @Injectable()
 export class ManagerService {
   constructor(
-    @InjectModel(Child)
-    private childModel: typeof Child,
     @InjectModel(Manager)
     private managerModel: typeof Manager,
   ) {}
@@ -77,6 +75,7 @@ export class ManagerService {
       throw new BadRequestException('Manager not found');
     }
     await manager.update(updateManagerDto);
+    return { message: 'success' };
   }
 
   async deleteManager(id: string) {
