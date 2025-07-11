@@ -1,0 +1,7 @@
+from utils import JsonHandler
+
+class Prompts(JsonHandler):
+    def __init__(self):
+        super().__init__("./prompts/prompts.json", [])
+        prompts = self.read()
+        self.scinario_prompt = prompts["scinario"]
