@@ -4,13 +4,13 @@ import {
   Model,
   PrimaryKey,
   Table,
+  HasMany,
   ForeignKey,
   BelongsTo,
-  HasMany,
 } from 'sequelize-typescript';
-import { Group } from './groups.entity';
 import { UploadFile } from '../uploads/upload-files.entity';
 import { TrainingSession } from '../training/training.entity';
+import { Manager } from './manager.entity';
 
 @Table({
   tableName: 'childs',
@@ -24,21 +24,21 @@ export class Child extends Model {
   })
   uuid: string;
 
+  @ForeignKey(() => Manager)
+  @Column({
+    type: DataType.UUID,
+    allowNull: false,
+  })
+  parentId: string;
+
+  @BelongsTo(() => Manager)
+  parent: Manager;
+
   @Column({
     type: DataType.STRING,
     allowNull: false,
   })
   userId: string;
-
-  @ForeignKey(() => Group)
-  @Column({
-    type: DataType.UUID,
-    allowNull: false,
-  })
-  groupId: string;
-
-  @BelongsTo(() => Group)
-  group: Group;
 
   @Column({
     type: DataType.STRING,

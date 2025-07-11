@@ -4,11 +4,11 @@ import {
   Model,
   PrimaryKey,
   Table,
-  ForeignKey,
-  BelongsTo,
   BeforeValidate,
+  HasMany,
 } from 'sequelize-typescript';
-import { Group } from './groups.entity';
+
+import { Child } from './child.entity';
 
 @Table({
   tableName: 'managers',
@@ -41,15 +41,14 @@ export class Manager extends Model {
   })
   role: 'parents' | 'doctor';
 
-  @ForeignKey(() => Group)
   @Column({
-    type: DataType.UUID,
+    type: DataType.STRING,
     allowNull: true,
   })
-  groupId: string | null;
+  phone: string;
 
-  @BelongsTo(() => Group)
-  group: Group;
+  @HasMany(() => Child)
+  childs: Child[];
 
   @Column({
     type: DataType.DATE,
@@ -64,11 +63,4 @@ export class Manager extends Model {
     defaultValue: DataType.NOW,
   })
   updatedAt: Date;
-
-  @BeforeValidate
-  static checkGroupForParents(instance: Manager) {
-    if (instance.role === 'parents' && !instance.groupId) {
-      throw new Error('보호자 계정은 반드시 Group Id를 가져야 합니다.');
-    }
-  }
 }

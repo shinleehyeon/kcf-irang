@@ -14,6 +14,13 @@ export class UsersService {
     private managerModel: typeof Manager,
   ) {}
 
+  async findChildByUUID(uuid: string) {
+    const child = await this.childModel.findOne({
+      where: { uuid },
+    });
+    return child;
+  }
+
   async findChildById(id: string) {
     const child = await this.childModel.findOne({
       where: { id },
@@ -21,10 +28,31 @@ export class UsersService {
     return child;
   }
 
+  async findManagerByUUID(uuid: string) {
+    const manager = await this.managerModel.findOne({
+      where: { uuid },
+    });
+    return manager;
+  }
+
   async findManagerById(id: string) {
     const manager = await this.managerModel.findOne({
       where: { id },
     });
     return manager;
+  }
+
+  async deleteChild(id: string) {
+    await this.childModel.destroy({
+      where: { id },
+    });
+    return { message: 'success' };
+  }
+
+  async deleteManager(id: string) {
+    await this.managerModel.destroy({
+      where: { id },
+    });
+    return { message: 'success' };
   }
 }

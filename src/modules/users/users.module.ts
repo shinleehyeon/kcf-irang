@@ -4,10 +4,9 @@ import { UsersController } from './users.controller';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { Child } from 'src/shared/entities/users/child.entity';
 import { Manager } from 'src/shared/entities/users/manager.entity';
-import { Group } from 'src/shared/entities/users/groups.entity';
 
 @Module({
-  imports: [SequelizeModule.forFeature([Child, Manager, Group])],
+  imports: [SequelizeModule.forFeature([Child, Manager])],
   controllers: [UsersController],
   providers: [UsersService],
   exports: [UsersService],
