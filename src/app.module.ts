@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './shared/providers/db.module';
 import { RootModule } from './modules/root/root.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { UsersModule } from './modules/users/users.module';
 import * as path from 'path';
 
 @Module({
@@ -12,6 +14,8 @@ import * as path from 'path';
     }),
     DatabaseModule,
     RootModule,
+    AuthModule,
+    UsersModule,
   ],
   providers: [],
 })
