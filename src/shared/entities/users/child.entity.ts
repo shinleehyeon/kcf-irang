@@ -15,6 +15,11 @@ import { Manager } from './manager.entity';
 @Table({
   tableName: 'childs',
   timestamps: true,
+  defaultScope: {
+    attributes: {
+      exclude: ['uploadFiles', 'trainingSessions'],
+    },
+  },
 })
 export class Child extends Model {
   @PrimaryKey
@@ -88,7 +93,13 @@ export class Child extends Model {
     type: DataType.DATE,
     allowNull: true,
   })
-  trainingStopDate: Date | null;
+  trainingPauseDate: Date | null;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: true,
+  })
+  trainingResumeDate: Date | null;
 
   @Column({
     type: DataType.DATE,

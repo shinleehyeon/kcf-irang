@@ -7,7 +7,7 @@ import {
 import { Request } from 'express';
 
 @Injectable()
-export class CookieAuthGuard implements CanActivate {
+export class DoctorGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<Request>();
     const cookies = request.cookies;

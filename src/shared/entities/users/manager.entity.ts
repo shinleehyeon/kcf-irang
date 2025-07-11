@@ -4,10 +4,8 @@ import {
   Model,
   PrimaryKey,
   Table,
-  BeforeValidate,
   HasMany,
 } from 'sequelize-typescript';
-
 import { Child } from './child.entity';
 
 @Table({

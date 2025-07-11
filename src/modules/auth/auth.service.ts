@@ -1,13 +1,13 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { UsersService } from '../users/users.service';
 import { SignInDto } from './dto/sign-in.dto';
+import { ChildService } from '../users/child/child.service';
+import { ManagerService } from '../users/manager/manager.service';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly userService: UsersService,
-    private readonly configService: ConfigService,
+    private readonly childService: ChildService,
+    private readonly managerService: ManagerService,
   ) {}
 
   async signIn(signInDto: SignInDto) {
@@ -15,10 +15,10 @@ export class AuthService {
     let role: 'child' | 'parent' | 'doctor', user: any;
 
     if (mode === 'child') {
-      user = await this.userService.findChildById(id);
+      user = await this.childService.findChildById(id);
       role = 'child';
     } else if (mode === 'manager') {
-      user = await this.userService.findManagerById(id);
+      user = await this.managerService.findManagerById(id);
       role = user.role;
     } else {
       throw new UnauthorizedException('Invalid credentials');
