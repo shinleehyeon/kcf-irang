@@ -70,8 +70,8 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);
 
-  await ApiBootstrap(app, configService);
-  await SwaggerBootstrap(app, configService);
+  ApiBootstrap(app, configService);
+  SwaggerBootstrap(app, configService);
 
   await app.listen(+configService.get('PORT'), () => {
     logger.log(`Server is running on port ${configService.get('PORT')}`);

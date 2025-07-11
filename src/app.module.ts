@@ -4,6 +4,8 @@ import { DatabaseModule } from './shared/providers/db.module';
 import { RootModule } from './modules/root/root.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
+import { UploadModule } from './modules/upload/upload.module';
+import { TrainingModule } from './modules/training/training.module';
 import * as path from 'path';
 
 @Module({
@@ -16,6 +18,8 @@ import * as path from 'path';
     RootModule,
     AuthModule,
     UsersModule,
+    UploadModule,
+    TrainingModule,
   ],
   providers: [],
 })
