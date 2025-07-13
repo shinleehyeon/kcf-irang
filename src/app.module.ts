@@ -6,6 +6,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { UploadModule } from './modules/upload/upload.module';
 import { TrainingModule } from './modules/training/training.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import * as path from 'path';
 
 @Module({
@@ -20,6 +21,7 @@ import * as path from 'path';
     UsersModule,
     UploadModule,
     TrainingModule,
+    DashboardModule,
   ],
   providers: [],
 })
