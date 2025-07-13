@@ -8,12 +8,14 @@ import { Child } from 'src/shared/entities/users/child.entity';
 import { Op } from 'sequelize';
 import { CreateChildDto } from '../dto/child/create-child.dto';
 import { UpdateChildDto } from '../dto/child/update-child.dto';
+import { SmsService } from 'src/shared/sms/sms.service';
 
 @Injectable()
 export class ChildService {
   constructor(
     @InjectModel(Child)
     private childModel: typeof Child,
+    private readonly smsService: SmsService,
   ) {}
 
   private async validateRequest(
@@ -232,6 +234,11 @@ export class ChildService {
         throw new BadRequestException('Invalid training status');
     }
 
+    await this.smsService.sendSMS(
+      child.parent.phone,
+      `[마음이랑] 안녕하세요. 자녀 ${child.name}님의 훈련 상태가 ${trainStatus}로 변경되었습니다.`,
+    );
+
     return { message: 'success' };
   }
 
@@ -253,6 +260,12 @@ export class ChildService {
     }
 
     await child.update({ currentTrainingStage });
+
+    await this.smsService.sendSMS(
+      child.parent.phone,
+      `[마음이랑] 안녕하세요. 자녀 ${child.name}님의 훈련 단계가 ${currentTrainingStage}로 변경되었습니다.`,
+    );
+
     return { message: 'success' };
   }
 

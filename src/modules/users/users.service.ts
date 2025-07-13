@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Child } from 'src/shared/entities/users/child.entity';
 import { Manager } from 'src/shared/entities/users/manager.entity';
+import { SmsService } from 'src/shared/sms/sms.service';
 
 @Injectable()
 export class UsersService {
@@ -10,6 +11,7 @@ export class UsersService {
     private childModel: typeof Child,
     @InjectModel(Manager)
     private managerModel: typeof Manager,
+    private readonly smsService: SmsService,
   ) {}
 
   async linkParentAndChild(parentId: string, childId: string) {
@@ -32,6 +34,12 @@ export class UsersService {
       { parentId: parentId },
       { where: { uuid: childId } },
     );
+
+    await this.smsService.sendSMS(
+      parent.phone,
+      `[마음이랑] 안녕하세요. 자녀 ${child.name}님이 ${parent.name}님의 자녀로 등록되었습니다.`,
+    );
+
     return { message: 'success' };
   }
 
@@ -49,6 +57,12 @@ export class UsersService {
       { parentId: null },
       { where: { uuid: childId } },
     );
+
+    await this.smsService.sendSMS(
+      child.parent.phone,
+      `[마음이랑] 안녕하세요. ${child.name}님이 ${child.parent.name}님의 자녀에서 해제되었습니다.`,
+    );
+
     return { message: 'success' };
   }
 }
