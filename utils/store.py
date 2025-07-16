@@ -1,7 +1,7 @@
 import os, json
 from typing import Union
 
-class JsonHandler():
+class JsonHandler:
     def __init__(self, path: str, exist_data={}):
         self.path = path
         if not os.path.isfile(path):

@@ -1,5 +1,4 @@
-import os
-import logging
+import os, logging
 from logging.handlers import RotatingFileHandler
 
 class Logger:
