@@ -1,11 +1,6 @@
 "use client"
 
 import {
-  CreditCard,
-  Bell,
-  Sparkles,
-  BadgeCheck,
-  ChevronsUpDown,
   LogOut,
 } from "lucide-react"
 
@@ -17,7 +12,6 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -99,7 +93,6 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* 훈련 상세 그룹 */}
         <SidebarGroup>
           <SidebarGroupLabel>훈련 상세</SidebarGroupLabel>
           <SidebarGroupContent>
@@ -145,10 +138,9 @@ export function AppSidebar() {
                     <AvatarFallback className="rounded-lg bg-black"></AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-semibold">의료진</span>
+                    <span className="truncate font-semibold">홍길동 의사</span>
                     <span className="truncate text-xs">admin@example.com</span>
                   </div>
-                  <ChevronsUpDown className="ml-auto size-4" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
@@ -164,33 +156,11 @@ export function AppSidebar() {
                       <AvatarFallback className="rounded-lg">관리</AvatarFallback>
                     </Avatar>
                     <div className="grid flex-1 text-left text-sm leading-tight">
-                      <span className="truncate font-semibold">관리자</span>
+                      <span className="truncate font-semibold">의료진</span>
                       <span className="truncate text-xs">admin@example.com</span>
                     </div>
                   </div>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  <DropdownMenuItem>
-                    <Sparkles />
-                    새 부원 추가
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  <DropdownMenuItem>
-                    <BadgeCheck />
-                    계정
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <CreditCard />
-                    결제
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <Bell />
-                    알림
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
                   <LogOut />
@@ -204,4 +174,4 @@ export function AppSidebar() {
       <SidebarRail />
     </Sidebar>
   )
-}
+} 
