@@ -29,7 +29,7 @@ export default function PatientManage() {
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage>환아 관리</BreadcrumbPage>
+                <BreadcrumbPage>환아 정보 관리</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>

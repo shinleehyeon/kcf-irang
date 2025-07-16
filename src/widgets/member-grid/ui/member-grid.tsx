@@ -24,20 +24,20 @@ function MemberCard({ member }: MemberCardProps) {
           {member.status && (
             <Badge
               variant="secondary"
-              className={`text-xs transition-all duration-300 group-hover:shadow-sm ${
+              className={`text-xs transition-all duration-300 ${
                 member.status === "활성"
-                  ? "bg-green-100 text-green-700 group-hover:bg-green-200 group-hover:text-green-800"
-                  : "bg-yellow-100 text-yellow-700 group-hover:bg-yellow-200 group-hover:text-yellow-800"
+                  ? "bg-green-100 text-green-700"
+                  : "bg-yellow-100 text-yellow-700"
               }`}
             >
               {member.status}
             </Badge>
           )}
-          <div className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-gray-600 transition-colors duration-300">
+          <div className="flex items-center gap-1 text-xs text-muted-foreground transition-colors duration-300">
             <User className="h-3 w-3 transition-colors duration-300" />
             <span>{member.age}</span>
           </div>
-          <div className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-gray-600 transition-colors duration-300">
+          <div className="flex items-center gap-1 text-xs text-muted-foregrounds transition-colors duration-300">
             <Calendar className="h-3 w-3 transition-colors duration-300" />
             <span>{member.lastSeen}</span>
           </div>

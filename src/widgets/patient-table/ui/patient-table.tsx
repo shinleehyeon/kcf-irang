@@ -8,7 +8,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { Progress } from "@/components/ui/progress"
 import { Edit, Trash2, Phone } from "lucide-react"
 import { patientData, type Patient } from "../model/patient-data"
 
@@ -25,6 +24,19 @@ function getStatusColor(status: Patient["status"]) {
   }
 }
 
+function getStepColor(step: Patient["currentStep"]) {
+  switch (step) {
+    case 1:
+      return "bg-blue-100 text-blue-700"
+    case 2:
+      return "bg-orange-100 text-orange-700"
+    case 3:
+      return "bg-green-100 text-green-700"
+    default:
+      return "bg-gray-100 text-gray-700"
+  }
+}
+
 export function PatientTable() {
   return (
     <div className="rounded-md border">
@@ -36,7 +48,7 @@ export function PatientTable() {
             <TableHead>상태</TableHead>
             <TableHead>진단명</TableHead>
             <TableHead>마지막 훈련</TableHead>
-            <TableHead>진행률</TableHead>
+            <TableHead>현재 단계</TableHead>
             <TableHead>보호자</TableHead>
             <TableHead>연락처</TableHead>
             <TableHead className="text-right">작업</TableHead>
@@ -58,12 +70,12 @@ export function PatientTable() {
               <TableCell>{patient.diagnosis}</TableCell>
               <TableCell>{patient.lastSession}</TableCell>
               <TableCell>
-                <div className="flex items-center gap-2">
-                  <Progress value={patient.progress} className="w-16" />
-                  <span className="text-xs text-muted-foreground">
-                    {patient.progress}%
-                  </span>
-                </div>
+                <Badge 
+                  variant="secondary"
+                  className={`text-xs ${getStepColor(patient.currentStep)}`}
+                >
+                  {patient.currentStep}단계
+                </Badge>
               </TableCell>
               <TableCell>{patient.guardian}</TableCell>
               <TableCell>

@@ -24,7 +24,7 @@ export function PatientManagePage() {
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem>
-                <BreadcrumbPage>환아 관리</BreadcrumbPage>
+                <BreadcrumbPage>환아 정보 관리</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>

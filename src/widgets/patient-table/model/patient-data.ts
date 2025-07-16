@@ -5,7 +5,7 @@ export interface Patient {
     status: "활성" | "경고" | "비활성"
     diagnosis: string
     lastSession: string
-    progress: number
+    currentStep: 1 | 2 | 3
     guardian: string
     phone: string
     address: string
@@ -22,7 +22,7 @@ export interface Patient {
       status: "활성",
       diagnosis: "자폐스펙트럼장애",
       lastSession: "2024-01-15",
-      progress: 75,
+      currentStep: 3,
       guardian: "최○○",
       phone: "010-1234-5678",
       address: "서울시 강남구 역삼동",
@@ -37,7 +37,7 @@ export interface Patient {
       status: "경고",
       diagnosis: "자폐스펙트럼장애",
       lastSession: "2024-01-10",
-      progress: 45,
+      currentStep: 2,
       guardian: "홍○○",
       phone: "010-2345-6789",
       address: "서울시 송파구 잠실동",
@@ -52,7 +52,7 @@ export interface Patient {
       status: "활성",
       diagnosis: "ADHD",
       lastSession: "2024-01-14",
-      progress: 85,
+      currentStep: 3,
       guardian: "박○○",
       phone: "010-3456-7890",
       address: "서울시 마포구 상암동",
@@ -67,7 +67,7 @@ export interface Patient {
       status: "활성",
       diagnosis: "자폐스펙트럼장애",
       lastSession: "2024-01-12",
-      progress: 60,
+      currentStep: 2,
       guardian: "최○○",
       phone: "010-4567-8901",
       address: "서울시 노원구 상계동",
@@ -82,7 +82,7 @@ export interface Patient {
       status: "비활성",
       diagnosis: "언어발달지연",
       lastSession: "2023-12-20",
-      progress: 30,
+      currentStep: 1,
       guardian: "정○○",
       phone: "010-5678-9012",
       address: "서울시 성북구 정릉동",

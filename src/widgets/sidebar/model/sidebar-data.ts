@@ -13,11 +13,11 @@ export const sidebarData = {
       icon: Users,
       items: [
         {
-          title: "환아 리스트",
+          title: "환아 상세 정보",
           url: "/patient/list",
         },
         {
-          title: "환아 관리",
+          title: "환아 정보 관리",
           url: "/patient/manage",
         },
       ],
