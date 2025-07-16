@@ -1,0 +1,442 @@
+<!doctype html>
+<html>
+    <head>
+        <title>실시간 AI 대화 디버그 클라이언트</title>
+        <meta charset="utf-8" />
+    </head>
+    <body>
+        <h1>실시간 AI 대화 디버그 클라이언트</h1>
+
+        <div>
+            <h3>1. 시나리오 생성</h3>
+            <button id="generateBtn">시나리오 생성</button>
+            <pre id="scenarioResult"></pre>
+        </div>
+
+        <div>
+            <h3>2. WebSocket 연결 (자동 세션 생성)</h3>
+            <input type="number" id="wsScenarioId" placeholder="scenario_id" value="1" />
+            <button id="connectBtn">WebSocket 연결</button>
+            <button id="disconnectBtn" disabled>연결 해제</button>
+            <div>상태: <span id="status">연결 안됨</span></div>
+            <div>시나리오 ID: <span id="currentSessionId">없음</span></div>
+        </div>
+
+        <div>
+            <h3>3. 오디오 컨트롤</h3>
+            <button id="startRecordBtn" disabled>녹음 시작</button>
+            <button id="stopRecordBtn" disabled>녹음 중지</button>
+            <button id="restartRecordBtn" disabled>녹음 재시작</button>
+            <div>녹음 포맷: <span id="recordingFormat">-</span></div>
+        </div>
+
+        <div>
+            <h3>4. 텍스트 입력</h3>
+            <input type="text" id="textInput" placeholder="텍스트 입력..." disabled />
+            <button id="sendTextBtn" disabled>텍스트 전송</button>
+        </div>
+
+        <div>
+            <h3>5. 오디오 출력</h3>
+            <div>마지막 TTS: <span id="lastTtsText">없음</span></div>
+            <div>오디오 큐: <span id="audioQueueLength">0</span></div>
+            <button id="testAudioBtn">오디오 테스트</button>
+        </div>
+
+        <div>
+            <h3>6. 세션 컨트롤</h3>
+            <button id="endSessionBtn" disabled>세션 종료</button>
+            <button id="pingBtn" disabled>Ping</button>
+        </div>
+
+        <div>
+            <h3>메시지 로그</h3>
+            <button id="clearLogBtn">로그 지우기</button>
+            <pre id="messageLog"></pre>
+        </div>
+
+        <script>
+            let websocket = null;
+            let mediaRecorder = null;
+            let isRecording = false;
+            let isConnected = false;
+            let currentSessionId = null;
+            let audioQueue = [];
+            let isPlayingAudio = false;
+
+            const elements = {
+                generateBtn: document.getElementById("generateBtn"),
+                scenarioResult: document.getElementById("scenarioResult"),
+                wsScenarioId: document.getElementById("wsScenarioId"),
+                connectBtn: document.getElementById("connectBtn"),
+                disconnectBtn: document.getElementById("disconnectBtn"),
+                status: document.getElementById("status"),
+                currentSessionId: document.getElementById("currentSessionId"),
+                startRecordBtn: document.getElementById("startRecordBtn"),
+                stopRecordBtn: document.getElementById("stopRecordBtn"),
+                restartRecordBtn: document.getElementById("restartRecordBtn"),
+                recordingFormat: document.getElementById("recordingFormat"),
+                textInput: document.getElementById("textInput"),
+                sendTextBtn: document.getElementById("sendTextBtn"),
+                lastTtsText: document.getElementById("lastTtsText"),
+                audioQueueLength: document.getElementById("audioQueueLength"),
+                testAudioBtn: document.getElementById("testAudioBtn"),
+                endSessionBtn: document.getElementById("endSessionBtn"),
+                pingBtn: document.getElementById("pingBtn"),
+                clearLogBtn: document.getElementById("clearLogBtn"),
+                messageLog: document.getElementById("messageLog"),
+            };
+
+            function log(message) {
+                const timestamp = new Date().toLocaleTimeString();
+                elements.messageLog.textContent += `[${timestamp}] ${JSON.stringify(message, null, 2)}\n\n`;
+                elements.messageLog.scrollTop = elements.messageLog.scrollHeight;
+            }
+
+            function updateStatus(status) {
+                elements.status.textContent = status;
+            }
+
+            function updateButtonStates() {
+                elements.connectBtn.disabled = isConnected;
+                elements.disconnectBtn.disabled = !isConnected;
+                elements.startRecordBtn.disabled = !isConnected || isRecording;
+                elements.stopRecordBtn.disabled = !isConnected || !isRecording;
+                elements.restartRecordBtn.disabled = !isConnected;
+                elements.textInput.disabled = !isConnected;
+                elements.sendTextBtn.disabled = !isConnected;
+                elements.endSessionBtn.disabled = !isConnected;
+                elements.pingBtn.disabled = !isConnected;
+            }
+
+            function playAudio(base64Audio) {
+                // 오디오를 큐에 추가
+                audioQueue.push(base64Audio);
+
+                // 현재 재생 중이 아니면 재생 시작
+                if (!isPlayingAudio) {
+                    playNextAudio();
+                }
+            }
+
+            function playNextAudio() {
+                if (audioQueue.length === 0) {
+                    isPlayingAudio = false;
+                    return;
+                }
+
+                isPlayingAudio = true;
+                const base64Audio = audioQueue.shift();
+
+                try {
+                    const audioData = atob(base64Audio);
+                    const arrayBuffer = new ArrayBuffer(audioData.length);
+                    const uint8Array = new Uint8Array(arrayBuffer);
+
+                    for (let i = 0; i < audioData.length; i++) {
+                        uint8Array[i] = audioData.charCodeAt(i);
+                    }
+
+                    const blob = new Blob([uint8Array], { type: "audio/mp3" });
+                    const audioUrl = URL.createObjectURL(blob);
+                    const audio = new Audio(audioUrl);
+
+                    audio.onended = () => {
+                        URL.revokeObjectURL(audioUrl);
+                        // 다음 오디오 재생
+                        setTimeout(() => playNextAudio(), 100); // 100ms 간격
+                    };
+
+                    audio.onerror = (error) => {
+                        console.error("Audio play error:", error);
+                        log({ type: "audio_play_error", error: error.message });
+                        // 에러 발생해도 다음 오디오 재생
+                        setTimeout(() => playNextAudio(), 100);
+                    };
+
+                    audio.play().catch((error) => {
+                        console.error("Audio play error:", error);
+                        log({ type: "audio_play_error", error: error.message });
+                        // 에러 발생해도 다음 오디오 재생
+                        setTimeout(() => playNextAudio(), 100);
+                    });
+
+                    log({
+                        type: "audio_played",
+                        message: "TTS 오디오 재생 중",
+                        queue_length: audioQueue.length,
+                    });
+
+                    // 큐 길이 업데이트
+                    elements.audioQueueLength.textContent = audioQueue.length;
+                } catch (error) {
+                    console.error("Audio processing error:", error);
+                    log({ type: "audio_processing_error", error: error.message });
+                    // 에러 발생해도 다음 오디오 재생
+                    setTimeout(() => playNextAudio(), 100);
+                }
+            }
+
+            // 1. 시나리오 생성
+            elements.generateBtn.addEventListener("click", async () => {
+                try {
+                    console.log("시나리오 생성 요청: http://localhost:8000/scenario/generate");
+                    const response = await fetch("http://localhost:8000/scenario/generate", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                    });
+                    console.log("응답 상태:", response.status);
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    elements.scenarioResult.textContent = JSON.stringify(result, null, 2);
+                    log({ type: "scenario_generated", data: result });
+                } catch (error) {
+                    console.error("Fetch error:", error);
+                    elements.scenarioResult.textContent = `오류: ${error.message}`;
+                    log({ type: "error", message: error.message });
+                }
+            });
+
+            // 2. WebSocket 연결 (자동 세션 생성)
+            elements.connectBtn.addEventListener("click", () => {
+                const scenarioId = elements.wsScenarioId.value;
+                websocket = new WebSocket(`ws://localhost:8000/ws/conversation/${scenarioId}`);
+
+                websocket.onopen = () => {
+                    isConnected = true;
+                    updateStatus("연결됨");
+                    updateButtonStates();
+                    log({ type: "websocket_connected", scenario_id: scenarioId });
+                };
+
+                websocket.onmessage = (event) => {
+                    const message = JSON.parse(event.data);
+                    log({ type: "websocket_message", data: message });
+
+                    if (message.type === "session_created") {
+                        elements.currentSessionId.textContent = message.scenario_id;
+                        log({ type: "session_auto_created", scenario_id: message.scenario_id });
+                    }
+
+                    // 대화 종료 시 세션 정보 표시
+                    if (message.type === "conversation_end") {
+                        log({ type: "conversation_ended", session_data: message.session_data });
+                        elements.lastTtsText.textContent = "대화 완료 - 세션 정보 확인";
+
+                        // 세션 정보를 별도로 표시
+                        if (message.session_data) {
+                            console.log("최종 세션 정보:", message.session_data);
+                        }
+                    }
+
+                    // TTS 오디오 재생 (스케줄링 적용)
+                    if (message.type === "tts_audio" && message.audio) {
+                        elements.lastTtsText.textContent = message.text || "오디오 수신";
+                        playAudio(message.audio);
+                    }
+
+                    // 실시간 STT 결과 (안정성 표시)
+                    if (message.type === "realtime_transcript") {
+                        const stability = message.stability || 0;
+                        elements.lastTtsText.textContent = `실시간 STT (안정성: ${stability}/3): ${message.text}`;
+                    }
+
+                    // 자동 STT 완료 처리
+                    if (message.type === "auto_stt_completed") {
+                        log({
+                            type: "auto_stt_completed",
+                            text: message.text,
+                            trigger: message.trigger,
+                        });
+                        elements.lastTtsText.textContent = `자동 STT 완료: ${message.text}`;
+                    }
+
+                    // Opening line 처리
+                    if (message.type === "opening_line") {
+                        elements.lastTtsText.textContent = `시작: ${message.text}`;
+                    }
+                };
+
+                websocket.onclose = () => {
+                    isConnected = false;
+                    updateStatus("연결 해제됨");
+                    currentSessionId = null;
+                    elements.currentSessionId.textContent = "없음";
+                    updateButtonStates();
+                    log({ type: "websocket_disconnected" });
+                };
+
+                websocket.onerror = (error) => {
+                    updateStatus("오류");
+                    log({ type: "websocket_error", error: error });
+                };
+            });
+
+            elements.disconnectBtn.addEventListener("click", () => {
+                if (websocket) {
+                    websocket.close();
+                }
+            });
+
+            // 3. 오디오 컨트롤
+            elements.startRecordBtn.addEventListener("click", async () => {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            sampleRate: 16000,
+                            channelCount: 1,
+                            echoCancellation: true,
+                            noiseSuppression: true,
+                        },
+                    });
+
+                    // 지원되는 MIME 타입 확인 및 우선순위 설정
+                    const mimeTypes = [
+                        { type: "audio/wav", ext: "wav" },
+                        { type: "audio/mp4", ext: "mp4" },
+                        { type: "audio/webm", ext: "webm" },
+                        { type: "audio/ogg;codecs=opus", ext: "ogg" },
+                    ];
+
+                    let selectedFormat = null;
+                    for (const format of mimeTypes) {
+                        if (MediaRecorder.isTypeSupported(format.type)) {
+                            selectedFormat = format;
+                            console.log("사용 MIME 타입:", format.type);
+                            break;
+                        }
+                    }
+
+                    if (!selectedFormat) {
+                        selectedFormat = { type: "audio/webm", ext: "webm" }; // 기본값
+                        console.warn("지원되는 MIME 타입 없음, 기본값 사용");
+                    }
+
+                    elements.recordingFormat.textContent = selectedFormat.type;
+
+                    mediaRecorder = new MediaRecorder(stream, {
+                        mimeType: selectedFormat.type,
+                    });
+
+                    mediaRecorder.ondataavailable = (event) => {
+                        if (event.data.size > 0) {
+                            console.log("오디오 청크:", {
+                                size: event.data.size,
+                                type: event.data.type,
+                                format: selectedFormat.ext,
+                            });
+
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                                const base64Audio = reader.result.split(",")[1];
+                                websocket.send(
+                                    JSON.stringify({
+                                        type: "audio_chunk",
+                                        data: base64Audio,
+                                        format: selectedFormat.ext,
+                                    }),
+                                );
+                            };
+                            reader.onerror = (error) => {
+                                console.error("FileReader 오류:", error);
+                                log({ type: "file_reader_error", error: error });
+                            };
+                            reader.readAsDataURL(event.data);
+                        } else {
+                            console.warn("빈 오디오 청크 수신");
+                        }
+                    };
+
+                    websocket.send(JSON.stringify({ type: "start_recording" }));
+                    mediaRecorder.start(1000); // 1초마다 데이터 전송 (안정성 우선)
+                    isRecording = true;
+                    updateButtonStates();
+                    log({ type: "recording_started", format: selectedFormat });
+                } catch (error) {
+                    console.error("녹음 시작 오류:", error);
+                    log({ type: "error", message: `마이크 오류: ${error.message}` });
+                }
+            });
+
+            elements.stopRecordBtn.addEventListener("click", () => {
+                if (mediaRecorder && isRecording) {
+                    mediaRecorder.stop();
+                    mediaRecorder.stream.getTracks().forEach((track) => track.stop());
+                    websocket.send(JSON.stringify({ type: "end_recording" }));
+                    isRecording = false;
+                    updateButtonStates();
+                    log({ type: "recording_stopped" });
+                }
+            });
+
+            elements.restartRecordBtn.addEventListener("click", () => {
+                websocket.send(JSON.stringify({ type: "restart_recording" }));
+                log({ type: "recording_restarted" });
+            });
+
+            // 4. 텍스트 입력
+            elements.sendTextBtn.addEventListener("click", () => {
+                const text = elements.textInput.value.trim();
+                if (text) {
+                    websocket.send(
+                        JSON.stringify({
+                            type: "text_input",
+                            text: text,
+                        }),
+                    );
+                    log({ type: "text_sent", text: text });
+                    elements.textInput.value = "";
+                }
+            });
+
+            elements.textInput.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") {
+                    elements.sendTextBtn.click();
+                }
+            });
+
+            // 5. 오디오 테스트
+            elements.testAudioBtn.addEventListener("click", () => {
+                // 간단한 테스트용 beep 사운드
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = 800;
+                oscillator.type = "sine";
+                gainNode.gain.value = 0.1;
+
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.3);
+
+                log({ type: "test_audio_played" });
+            });
+
+            // 6. 세션 컨트롤
+            elements.endSessionBtn.addEventListener("click", () => {
+                websocket.send(JSON.stringify({ type: "end_session" }));
+                log({ type: "session_end_requested" });
+            });
+
+            elements.pingBtn.addEventListener("click", () => {
+                websocket.send(JSON.stringify({ type: "ping" }));
+                log({ type: "ping_sent" });
+            });
+
+            // 로그 지우기
+            elements.clearLogBtn.addEventListener("click", () => {
+                elements.messageLog.textContent = "";
+            });
+
+            // 초기 상태
+            updateButtonStates();
+        </script>
+    </body>
+</html>
