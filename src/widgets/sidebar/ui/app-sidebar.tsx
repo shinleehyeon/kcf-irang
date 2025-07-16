@@ -163,7 +163,7 @@ export function AppSidebar() {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
-                  <LogOut />
+                  <LogOut/>
                   로그아웃
                 </DropdownMenuItem>
               </DropdownMenuContent>
