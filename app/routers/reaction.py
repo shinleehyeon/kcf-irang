@@ -11,7 +11,10 @@ reaction_service = ReactionService()
 
 @router.post("/scenario/generate", response_model=ScenarioResponse)
 async def generate_scenario():
-    return reaction_service.generate_scenario()
+    try:
+        return reaction_service.generate_scenario()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/conversation/session", response_model=ConversationSessionResponse)
 async def create_conversation_session(request: ConversationSessionRequest):
