@@ -81,7 +81,7 @@ export class EmotionQuiz extends Model {
 
   @Column({
     type: DataType.DATE,
-    allowNull: false,
+    allowNull: true,
   })
   answeredAt: Date;
 

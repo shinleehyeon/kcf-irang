@@ -55,6 +55,13 @@ export class EmotionQuizAttempt extends Model {
   correctAnswers: number;
 
   @Column({
+    type: DataType.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  })
+  averageTimeSeconds: number;
+
+  @Column({
     type: DataType.DATE,
     allowNull: false,
     defaultValue: DataType.NOW,
@@ -63,7 +70,7 @@ export class EmotionQuizAttempt extends Model {
 
   @Column({
     type: DataType.DATE,
-    allowNull: false,
+    allowNull: true,
     defaultValue: DataType.NOW,
   })
   updatedAt: Date;
