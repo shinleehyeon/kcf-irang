@@ -12,40 +12,40 @@ import {
 export function TrainingSummary() {
   const chartConfig = {
     patient1: {
-      label: "김민수",
+      label: "김○○",
       color: "#8b5cf6",
     },
     patient2: {
-      label: "이지은",
+      label: "홍○○",
       color: "#06b6d4",
     },
     patient3: {
-      label: "박서준",
+      label: "박○○",
       color: "#10b981",
     },
     patient4: {
-      label: "최유리",
+      label: "최○○",
       color: "#f59e0b",
     },
     patient5: {
-      label: "정하늘",
+      label: "정○○",
       color: "#ef4444",
     },
   }
 
   const patientMonthlyPerformance = [
-    { month: "1월", patient1: 35, patient2: 28, patient3: 42, patient4: 31, patient5: 25 },
-    { month: "2월", patient1: 42, patient2: 36, patient3: 48, patient4: 25, patient5: 31 },
-    { month: "3월", patient1: 48, patient2: 43, patient3: 52, patient4: 38, patient5: 38 },
-    { month: "4월", patient1: 32, patient2: 25, patient3: 46, patient4: 42, patient5: 22 },
-    { month: "5월", patient1: 46, patient2: 41, patient3: 55, patient4: 28, patient5: 39 },
-    { month: "6월", patient1: 52, patient2: 48, patient3: 38, patient4: 45, patient5: 44 },
-    { month: "7월", patient1: 38, patient2: 31, patient3: 51, patient4: 39, patient5: 28 },
-    { month: "8월", patient1: 51, patient2: 46, patient3: 58, patient4: 47, patient5: 42 },
-    { month: "9월", patient1: 55, patient2: 29, patient3: 44, patient4: 52, patient5: 26 },
-    { month: "10월", patient1: 41, patient2: 52, patient3: 59, patient4: 35, patient5: 48 },
-    { month: "11월", patient1: 58, patient2: 45, patient3: 49, patient4: 54, patient5: 33 },
-    { month: "12월", patient1: 62, patient2: 56, patient3: 61, patient4: 41, patient5: 47 },
+    { month: "1월", patient1: 85, patient2: 79, patient3: 42, patient4: 31, patient5: 25 },
+    { month: "2월", patient1: 62, patient2: 56, patient3: 48, patient4: 25, patient5: 31 },
+    { month: "3월", patient1: 58, patient2: 63, patient3: 52, patient4: 38, patient5: 38 },
+    { month: "4월", patient1: 72, patient2: 85, patient3: 46, patient4: 42, patient5: 22 },
+    { month: "5월", patient1: 79, patient2: 41, patient3: 55, patient4: 28, patient5: 39 },
+    { month: "6월", patient1: 82, patient2: 58, patient3: 38, patient4: 45, patient5: 44 },
+    { month: "7월", patient1: 68, patient2: 51, patient3: 51, patient4: 39, patient5: 28 },
+    { month: "8월", patient1: 71, patient2: 76, patient3: 58, patient4: 47, patient5: 42 },
+    { month: "9월", patient1: 85, patient2: 59, patient3: 44, patient4: 52, patient5: 26 },
+    { month: "10월", patient1: 81, patient2: 92, patient3: 59, patient4: 35, patient5: 48 },
+    { month: "11월", patient1: 90, patient2: 78, patient3: 49, patient4: 54, patient5: 33 },
+    { month: "12월", patient1: 87, patient2: 90, patient3: 61, patient4: 41, patient5: 47 },
   ]
 
   const stepDistribution = [
