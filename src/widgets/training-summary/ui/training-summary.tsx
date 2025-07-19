@@ -3,6 +3,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { Badge } from "@/components/ui/badge"
+import { Checkbox } from "@/components/ui/checkbox"
 import { 
   XAxis, 
   YAxis, 
@@ -12,26 +13,17 @@ import {
   Cell,
   LineChart,
   Line,
-  Area,
-  AreaChart
+  Legend,
+  ResponsiveContainer
 } from "recharts"
 import { Users, TrendingUp, Target, Activity } from "lucide-react"
+import { useState } from "react"
 
 // 환아 단계별 분포 데이터
 const stepDistribution = [
   { step: "1단계", count: 2, percentage: 40, color: "#60a5fa" }, // 미디엄 블루
   { step: "2단계", count: 2, percentage: 40, color: "#fb923c" }, // 미디엄 오렌지
   { step: "3단계", count: 1, percentage: 20, color: "#4ade80" }, // 미디엄 그린
-]
-
-// 월별 훈련 성과 데이터
-const monthlyProgress = [
-  { month: "1월", progress: 65, patients: 5 },
-  { month: "2월", progress: 70, patients: 5 },
-  { month: "3월", progress: 75, patients: 5 },
-  { month: "4월", progress: 78, patients: 5 },
-  { month: "5월", progress: 82, patients: 5 },
-  { month: "6월", progress: 85, patients: 5 },
 ]
 
 // 진단명별 환아 분포
@@ -41,41 +33,150 @@ const diagnosisDistribution = [
   { name: "언어발달지연", value: 1, color: "#4ade80", percentage: 20 },
 ]
 
-// 주간 훈련 참여도
-const weeklyParticipation = [
-  { day: "월", participation: 85 },
-  { day: "화", participation: 92 },
-  { day: "수", participation: 78 },
-  { day: "목", participation: 88 },
-  { day: "금", participation: 95 },
-  { day: "토", participation: 70 },
-  { day: "일", participation: 65 },
+// 환아별 월별 성과 추이 데이터
+const patientMonthlyPerformance = [
+  { 
+    month: "1월", 
+    김환아: 75, 
+    홍환아: 85, 
+    박환아: 92, 
+    최환아: 68, 
+    정환아: 42 
+  },
+  { 
+    month: "2월", 
+    김환아: 78, 
+    홍환아: 82, 
+    박환아: 94, 
+    최환아: 71, 
+    정환아: 45 
+  },
+  { 
+    month: "3월", 
+    김환아: 81, 
+    홍환아: 59, 
+    박환아: 89, 
+    최환아: 69, 
+    정환아: 48 
+  },
+  { 
+    month: "4월", 
+    김환아: 83, 
+    홍환아: 35, 
+    박환아: 91, 
+    최환아: 65, 
+    정환아: 44 
+  },
+  { 
+    month: "5월", 
+    김환아: 86, 
+    홍환아: 62, 
+    박환아: 88, 
+    최환아: 62, 
+    정환아: 51 
+  },
+  { 
+    month: "6월", 
+    김환아: 84, 
+    홍환아: 69, 
+    박환아: 85, 
+    최환아: 64, 
+    정환아: 55 
+  },
+  { 
+    month: "7월", 
+    김환아: 87, 
+    홍환아: 66, 
+    박환아: 82, 
+    최환아: 67, 
+    정환아: 52 
+  },
+  { 
+    month: "8월", 
+    김환아: 89, 
+    홍환아: 63, 
+    박환아: 79, 
+    최환아: 70, 
+    정환아: 58 
+  },
+  { 
+    month: "9월", 
+    김환아: 91, 
+    홍환아: 60, 
+    박환아: 81, 
+    최환아: 73, 
+    정환아: 61 
+  },
+  { 
+    month: "10월", 
+    김환아: 94, 
+    홍환아: 58, 
+    박환아: 84, 
+    최환아: 76, 
+    정환아: 59 
+  },
+  { 
+    month: "11월", 
+    김환아: 92, 
+    홍환아: 55, 
+    박환아: 87, 
+    최환아: 78, 
+    정환아: 63 
+  },
+  { 
+    month: "12월", 
+    김환아: 95, 
+    홍환아: 52, 
+    박환아: 90, 
+    최환아: 80, 
+    정환아: 65 
+  },
 ]
 
 const chartConfig = {
-  step1: {
-    label: "1단계",
+  김환아: {
+    label: "김○○",
     color: "#60a5fa", // 미디엄 블루
   },
-  step2: {
-    label: "2단계",
+  홍환아: {
+    label: "홍○○", 
     color: "#fb923c", // 미디엄 오렌지
   },
-  step3: {
-    label: "3단계",
+  박환아: {
+    label: "박○○",
     color: "#4ade80", // 미디엄 그린
   },
-  progress: {
-    label: "진행률",
+  최환아: {
+    label: "최○○",
     color: "#a78bfa", // 미디엄 퍼플
   },
-  participation: {
-    label: "참여도",
+  정환아: {
+    label: "정○○",
     color: "#38bdf8", // 미디엄 스카이블루
   },
 } satisfies ChartConfig
 
 export function TrainingSummary() {
+  const [selectedPatients, setSelectedPatients] = useState<string[]>(Object.keys(chartConfig))
+
+  const handlePatientSelect = (patient: string, checked: boolean) => {
+    setSelectedPatients(prev => {
+      if (checked) {
+        return [...prev, patient]
+      } else {
+        return prev.filter(p => p !== patient)
+      }
+    })
+    }
+
+  const allPatientsSelected = () => {
+    setSelectedPatients(Object.keys(chartConfig))
+  }
+
+  const clearAllPatients = () => {
+    setSelectedPatients([])
+  }
+
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
       {/* 헤더 */}
@@ -138,6 +239,100 @@ export function TrainingSummary() {
           </CardContent>
         </Card>
       </div>
+
+      {/* 환아별 월별 성과 추이 - 가로로 긴 차트 */}
+      <Card>
+        <CardHeader>
+          <CardTitle>환아별 월별 성과 추이</CardTitle>
+          <CardDescription>각 환아의 최근 12개월 훈련 성과 변화</CardDescription>
+          
+          {/* 환아 필터링 체크박스 */}
+          <div className="space-y-3 mt-4">
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-medium">환아 선택:</span>
+              <div className="flex gap-2">
+                <button 
+                  onClick={allPatientsSelected}
+                  className="px-3 py-1 text-xs border border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50 rounded-md transition-colors"
+                >
+                  전체 선택
+                </button>
+                <button 
+                  onClick={clearAllPatients}
+                  className="px-3 py-1 text-xs border border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50 rounded-md transition-colors"
+                >
+                  전체 해제
+                </button>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-4">
+              {Object.entries(chartConfig).map(([key, value]) => (
+                <div key={key} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={key}
+                    checked={selectedPatients.includes(key)}
+                    onCheckedChange={(checked) => handlePatientSelect(key, checked as boolean)}
+                  />
+                  <label
+                    htmlFor={key}
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 flex items-center gap-2"
+                  >
+                    <div 
+                      className="w-3 h-3 rounded-full" 
+                      style={{ backgroundColor: value.color }}
+                    />
+                    {value.label}
+                  </label>
+                </div>
+              ))}
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <ChartContainer config={chartConfig} className="h-[400px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart 
+                data={patientMonthlyPerformance}
+                margin={{
+                  top: 20,
+                  right: 30,
+                  left: 20,
+                  bottom: 20,
+                }}
+              >
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis 
+                  dataKey="month" 
+                  tick={{ fontSize: 12 }}
+                  interval={0}
+                />
+                <YAxis 
+                  tick={{ fontSize: 12 }}
+                  domain={[0, 100]}
+                />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Legend />
+                {Object.entries(chartConfig).map(([key, value]) => (
+                  <Line 
+                    key={key}
+                    type="monotone" 
+                    dataKey={key} 
+                    stroke={selectedPatients.includes(key) ? value.color : "#e5e7eb"}
+                    strokeWidth={selectedPatients.includes(key) ? 3 : 1}
+                    name={value.label}
+                    dot={selectedPatients.includes(key) ? 
+                      { fill: value.color, strokeWidth: 2, r: 4 } : 
+                      { fill: "#e5e7eb", strokeWidth: 1, r: 2 }
+                    }
+                    activeDot={selectedPatients.includes(key) ? { r: 6 } : { r: 3 }}
+                    connectNulls={false}
+                  />
+                ))}
+              </LineChart>
+            </ResponsiveContainer>
+          </ChartContainer>
+        </CardContent>
+      </Card>
 
       {/* 차트들 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -266,56 +461,6 @@ export function TrainingSummary() {
                 </div>
               ))}
             </div>
-          </CardContent>
-        </Card>
-
-        {/* 월별 진행률 추이 */}
-        <Card>
-          <CardHeader>
-            <CardTitle>월별 진행률 추이</CardTitle>
-            <CardDescription>최근 6개월 평균 진행률 변화</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ChartContainer config={chartConfig}>
-              <AreaChart data={monthlyProgress}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" />
-                <YAxis />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Area 
-                  type="monotone" 
-                  dataKey="progress" 
-                  stroke="#a78bfa" 
-                  fill="#a78bfa" 
-                  fillOpacity={0.3}
-                />
-              </AreaChart>
-            </ChartContainer>
-          </CardContent>
-        </Card>
-
-        {/* 주간 참여도 */}
-        <Card>
-          <CardHeader>
-            <CardTitle>주간 훈련 참여도</CardTitle>
-            <CardDescription>요일별 평균 참여도</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ChartContainer config={chartConfig}>
-              <LineChart data={weeklyParticipation}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="day" />
-                <YAxis />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Line 
-                  type="monotone" 
-                  dataKey="participation" 
-                  stroke="#38bdf8" 
-                  strokeWidth={3}
-                  dot={{ fill: "#38bdf8", strokeWidth: 2, r: 4 }}
-                />
-              </LineChart>
-            </ChartContainer>
           </CardContent>
         </Card>
       </div>
