@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { User, Calendar } from "lucide-react"
+import { User, Clock } from "lucide-react"
 import { memberData, type Member } from "../model/member-data"
 
 interface MemberCardProps {
@@ -10,7 +10,7 @@ interface MemberCardProps {
 function MemberCard({ member }: MemberCardProps) {
   return (
     <div className="group flex items-center gap-3 p-4 rounded-lg border hover:bg-accent  transition-all duration-300 cursor-pointer">
-      <Avatar className="h-12 w-12 transition-all duration-300 group-hover:ring-2 group-hover:ring-blue-200 group-hover:ring-offset-2">
+      <Avatar className="h-12 w-12 transition-all duration-300">
         <AvatarImage src="" alt={member.name} />
         <AvatarFallback className="bg-muted group-hover:bg-blue-100 transition-colors duration-300">
           {member.name.slice(0, 2)}
@@ -38,8 +38,8 @@ function MemberCard({ member }: MemberCardProps) {
             <span>{member.age}</span>
           </div>
           <div className="flex items-center gap-1 text-xs text-muted-foregrounds transition-colors duration-300">
-            <Calendar className="h-3 w-3 transition-colors duration-300" />
-            <span>{member.lastSeen}</span>
+            <Clock className="h-3 w-3 transition-colors duration-30 text-muted-foreground" />
+            <span className="text-muted-foreground">{member.lastSeen}</span>
           </div>
         </div>
       </div>
