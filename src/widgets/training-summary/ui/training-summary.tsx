@@ -4,8 +4,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { Badge } from "@/components/ui/badge"
 import { 
-  BarChart, 
-  Bar, 
   XAxis, 
   YAxis, 
   CartesianGrid, 
@@ -21,9 +19,9 @@ import { Users, TrendingUp, Target, Activity } from "lucide-react"
 
 // 환아 단계별 분포 데이터
 const stepDistribution = [
-  { step: "1단계", count: 2, percentage: 40 },
-  { step: "2단계", count: 2, percentage: 40 },
-  { step: "3단계", count: 1, percentage: 20 },
+  { step: "1단계", count: 2, percentage: 40, color: "#60a5fa" }, // 미디엄 블루
+  { step: "2단계", count: 2, percentage: 40, color: "#fb923c" }, // 미디엄 오렌지
+  { step: "3단계", count: 1, percentage: 20, color: "#4ade80" }, // 미디엄 그린
 ]
 
 // 월별 훈련 성과 데이터
@@ -36,11 +34,11 @@ const monthlyProgress = [
   { month: "6월", progress: 85, patients: 5 },
 ]
 
-// 상태별 환아 분포
-const statusDistribution = [
-  { name: "활성", value: 3, color: "#10b981" },
-  { name: "경고", value: 1, color: "#f59e0b" },
-  { name: "비활성", value: 1, color: "#6b7280" },
+// 진단명별 환아 분포
+const diagnosisDistribution = [
+  { name: "자폐스펙트럼장애", value: 3, color: "#60a5fa", percentage: 60 },
+  { name: "ADHD", value: 1, color: "#fb923c", percentage: 20 },
+  { name: "언어발달지연", value: 1, color: "#4ade80", percentage: 20 },
 ]
 
 // 주간 훈련 참여도
@@ -57,23 +55,23 @@ const weeklyParticipation = [
 const chartConfig = {
   step1: {
     label: "1단계",
-    color: "#3b82f6",
+    color: "#60a5fa", // 미디엄 블루
   },
   step2: {
     label: "2단계",
-    color: "#f97316",
+    color: "#fb923c", // 미디엄 오렌지
   },
   step3: {
     label: "3단계",
-    color: "#10b981",
+    color: "#4ade80", // 미디엄 그린
   },
   progress: {
     label: "진행률",
-    color: "#8b5cf6",
+    color: "#a78bfa", // 미디엄 퍼플
   },
   participation: {
     label: "참여도",
-    color: "#06b6d4",
+    color: "#38bdf8", // 미디엄 스카이블루
   },
 } satisfies ChartConfig
 
@@ -150,42 +148,124 @@ export function TrainingSummary() {
             <CardDescription>현재 각 단계별 환아 수 현황</CardDescription>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={chartConfig}>
-              <BarChart data={stepDistribution}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="step" />
-                <YAxis />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Bar dataKey="count" fill="#3b82f6" radius={4} />
-              </BarChart>
-            </ChartContainer>
+            <div className="relative">
+              <ChartContainer config={chartConfig}>
+                <PieChart>
+                  <Pie
+                    data={stepDistribution}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={100}
+                    dataKey="count"
+                    nameKey="step"
+                  >
+                    {stepDistribution.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <ChartTooltip 
+                    content={({ active, payload }) => {
+                      if (active && payload && payload.length) {
+                        const data = payload[0].payload;
+                        return (
+                          <div className="bg-white p-3 border rounded-lg shadow-lg">
+                            <p className="font-medium">{data.step}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {data.count}명 ({data.percentage}%)
+                            </p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                </PieChart>
+              </ChartContainer>
+              
+              {/* 중앙 총합 표시 */}
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="text-center">
+                  <div className="text-2xl font-bold">5명</div>
+                  <div className="text-sm text-muted-foreground">총 환아</div>
+                </div>
+              </div>
+            </div>
+            
+            {/* 범례 */}
+            <div className="flex justify-center gap-6 mt-4">
+              {stepDistribution.map((item) => (
+                <div key={item.step} className="flex items-center gap-2">
+                  <div 
+                    className="w-3 h-3 rounded-full" 
+                    style={{ backgroundColor: item.color }}
+                  />
+                  <span className="text-sm">
+                    {item.step} ({item.count}명)
+                  </span>
+                </div>
+              ))}
+            </div>
           </CardContent>
         </Card>
 
-        {/* 상태별 분포 */}
+        {/* 진단명별 분포 */}
         <Card>
           <CardHeader>
-            <CardTitle>상태별 환아 분포</CardTitle>
-            <CardDescription>환아들의 현재 상태 분포</CardDescription>
+            <CardTitle>진단명별 환아 분포</CardTitle>
+            <CardDescription>환아들의 현재 진단명별 분포</CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer config={chartConfig}>
               <PieChart>
                 <Pie
-                  data={statusDistribution}
+                  data={diagnosisDistribution}
                   cx="50%"
                   cy="50%"
                   outerRadius={80}
                   dataKey="value"
-                  label={({ name, value }) => `${name}: ${value}명`}
+                  label={({ value }) => `${value}명`}
                 >
-                  {statusDistribution.map((entry, index) => (
+                  {diagnosisDistribution.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
-                <ChartTooltip content={<ChartTooltipContent />} />
+                <ChartTooltip 
+                  content={({ active, payload }) => {
+                    if (active && payload && payload.length) {
+                      const data = payload[0].payload;
+                      return (
+                        <div className="bg-white p-3 border rounded-lg shadow-lg">
+                          <p className="font-medium">{data.name}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {data.value}명 ({data.percentage}%)
+                          </p>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
               </PieChart>
             </ChartContainer>
+            
+            {/* 범례 */}
+            <div className="flex flex-col gap-2 mt-4">
+              {diagnosisDistribution.map((item) => (
+                <div key={item.name} className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div 
+                      className="w-3 h-3 rounded-full" 
+                      style={{ backgroundColor: item.color }}
+                    />
+                    <span className="text-sm">{item.name}</span>
+                  </div>
+                  <span className="text-sm font-medium text-muted-foreground">
+                    {item.value}명 ({item.percentage}%)
+                  </span>
+                </div>
+              ))}
+            </div>
           </CardContent>
         </Card>
 
@@ -205,8 +285,8 @@ export function TrainingSummary() {
                 <Area 
                   type="monotone" 
                   dataKey="progress" 
-                  stroke="#8b5cf6" 
-                  fill="#8b5cf6" 
+                  stroke="#a78bfa" 
+                  fill="#a78bfa" 
                   fillOpacity={0.3}
                 />
               </AreaChart>
@@ -230,9 +310,9 @@ export function TrainingSummary() {
                 <Line 
                   type="monotone" 
                   dataKey="participation" 
-                  stroke="#06b6d4" 
+                  stroke="#38bdf8" 
                   strokeWidth={3}
-                  dot={{ fill: "#06b6d4", strokeWidth: 2, r: 4 }}
+                  dot={{ fill: "#38bdf8", strokeWidth: 2, r: 4 }}
                 />
               </LineChart>
             </ChartContainer>
