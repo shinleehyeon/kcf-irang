@@ -21,8 +21,8 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import {
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -108,7 +108,7 @@ export function MonthlyPerformanceChart({
       <CardContent>
         <ChartContainer config={chartConfig} className="h-[400px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart
+            <AreaChart
               data={data}
               margin={{
                 top: 20,
@@ -123,14 +123,19 @@ export function MonthlyPerformanceChart({
               <ChartTooltip content={<ChartTooltipContent />} />
               <Legend />
               {Object.entries(chartConfig).map(([key, value]) => (
-                <Line
+                <Area
                   key={key}
                   type="monotone"
                   dataKey={key}
                   stroke={
                     selectedPatients.includes(key) ? value.color : '#e5e7eb'
                   }
-                  strokeWidth={selectedPatients.includes(key) ? 3 : 1}
+                  fill={
+                    selectedPatients.includes(key) 
+                      ? `${value.color}40` 
+                      : '#e5e7eb20'
+                  }
+                  strokeWidth={selectedPatients.includes(key) ? 2 : 1}
                   name={value.label}
                   dot={false}
                   activeDot={
@@ -151,7 +156,7 @@ export function MonthlyPerformanceChart({
                   connectNulls={false}
                 />
               ))}
-            </LineChart>
+            </AreaChart>
           </ResponsiveContainer>
         </ChartContainer>
       </CardContent>
