@@ -17,23 +17,27 @@ interface ChartDataPoint {
 }
 
 export function StepChart({ stepData, stepNumber }: StepChartProps) {
-  // 정확도 추이 차트 데이터 생성
-  const accuracyProgressData = stepData.map((patient) => {
-    const sessionData = patient.sessions.map((session, index) => ({
-      session: `세션 ${index + 1}`,
-      date: session.date,
-      [patient.patientName]: session.accuracy,
-    }));
-    return sessionData;
-  }).flat().reduce((acc: ChartDataPoint[], curr) => {
-    const existing = acc.find(item => item.session === curr.session);
-    if (existing) {
-      Object.assign(existing, curr);
-    } else {
-      acc.push(curr);
-    }
-    return acc;
-  }, []);
+  // 반응 시간 추이 차트 데이터 생성 - 세션별로 모든 환아 데이터를 포함
+  const maxSessions = Math.max(...stepData.map(p => p.sessions.length));
+  const responseTimeProgressData = [];
+  
+  for (let i = 0; i < maxSessions; i++) {
+    const sessionData: ChartDataPoint = {
+      session: `세션 ${i + 1}`,
+      date: '',
+    };
+    
+    stepData.forEach((patient) => {
+      if (patient.sessions[i]) {
+        sessionData[patient.patientName] = patient.sessions[i].responseTime;
+        if (!sessionData.date) {
+          sessionData.date = patient.sessions[i].date;
+        }
+      }
+    });
+    
+    responseTimeProgressData.push(sessionData);
+  }
 
   // 환아별 평균 정확도 데이터
   const averageAccuracyData = stepData.map((patient) => ({
@@ -44,24 +48,24 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
   }));
 
   const chartConfig = {
-    '김○○': { color: 'hsl(var(--chart-1))' },
-    '박○○': { color: 'hsl(var(--chart-2))' },
-    '최○○': { color: 'hsl(var(--chart-3))' },
-    '홍○○': { color: 'hsl(var(--chart-4))' },
-    '정○○': { color: 'hsl(var(--chart-5))' },
+    '김○○': { color: '#3b82f6' }, // 파란색
+    '박○○': { color: '#ef4444' }, // 빨간색  
+    '최○○': { color: '#22c55e' }, // 초록색
+    '홍○○': { color: '#f59e0b' }, // 주황색
+    '정○○': { color: '#8b5cf6' }, // 보라색
   };
 
   return (
     <>
-      {/* 정확도 추이 차트 */}
+      {/* 반응 시간 추이 차트 */}
       <Card>
         <CardHeader>
-          <CardTitle>{stepNumber}단계 정확도 추이</CardTitle>
+          <CardTitle>{stepNumber}단계 선지 선택 반응 시간 추이</CardTitle>
         </CardHeader>
         <CardContent>
           <ChartContainer config={chartConfig} className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={accuracyProgressData}>
+              <LineChart data={responseTimeProgressData}>
                 <XAxis
                   dataKey="session"
                   tick={{ fontSize: 12 }}
@@ -72,7 +76,8 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
                   tick={{ fontSize: 12 }}
                   tickLine={false}
                   axisLine={false}
-                  domain={[0, 100]}
+                  domain={[0, 10]}
+                  label={{ value: '반응 시간 (초)', angle: -90, position: 'insideLeft' }}
                 />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 {stepData.map((patient) => (
@@ -122,7 +127,7 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
                 />
                 <Bar
                   dataKey="averageAccuracy"
-                  fill="hsl(var(--chart-1))"
+                  fill="#3b82f6"
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>

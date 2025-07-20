@@ -83,11 +83,11 @@ export function StepSummary() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              평균 정확도
+              평균 반응 시간
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stepStats.averageAccuracy}%</div>
+            <div className="text-2xl font-bold">{stepStats.averageResponseTime}초</div>
           </CardContent>
         </Card>
 
@@ -145,7 +145,7 @@ export function StepSummary() {
 
                 <div className="text-right space-y-1">
                   <div className="text-lg font-semibold">
-                    {patient.averageAccuracy}%
+                    {patient.averageResponseTime}초
                   </div>
                   <div className="text-sm text-muted-foreground">
                     총 {patient.totalSessions}회 세션
