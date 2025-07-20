@@ -1,6 +1,7 @@
 'use client';
 
 import { LogOut } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -31,6 +32,16 @@ import {
 import { sidebarData } from '../model/sidebar-data';
 
 export function AppSidebar() {
+  const pathname = usePathname();
+
+  const isActive = (url: string) => {
+    if (!pathname) return false;
+    if (url === '/') {
+      return pathname === '/';
+    }
+    return pathname.startsWith(url);
+  };
+
   return (
     <Sidebar variant="sidebar" collapsible="icon">
       <SidebarHeader>
@@ -45,7 +56,7 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild>
+                <SidebarMenuButton asChild isActive={isActive(sidebarData.home.url)}>
                   <a href={sidebarData.home.url}>
                     <sidebarData.home.icon />
                     <span>{sidebarData.home.title}</span>
@@ -62,17 +73,15 @@ export function AppSidebar() {
             <SidebarMenu>
               {sidebarData.navMain.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild tooltip={item.title}>
-                    <a href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </a>
+                  <SidebarMenuButton className="cursor-default hover:bg-transparent">
+                    <item.icon />
+                    <span>{item.title}</span>
                   </SidebarMenuButton>
                   {item.items?.length ? (
                     <SidebarMenuSub>
                       {item.items.map((subItem) => (
                         <SidebarMenuSubItem key={subItem.title}>
-                          <SidebarMenuSubButton asChild>
+                          <SidebarMenuSubButton asChild isActive={isActive(subItem.url)}>
                             <a href={subItem.url}>
                               <span>{subItem.title}</span>
                             </a>
@@ -93,17 +102,15 @@ export function AppSidebar() {
             <SidebarMenu>
               {sidebarData.navSecondary.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild tooltip={item.title}>
-                    <a href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </a>
+                  <SidebarMenuButton className="cursor-default hover:bg-transparent">
+                    <item.icon />
+                    <span>{item.title}</span>
                   </SidebarMenuButton>
                   {item.items?.length ? (
                     <SidebarMenuSub>
                       {item.items.map((subItem) => (
                         <SidebarMenuSubItem key={subItem.title}>
-                          <SidebarMenuSubButton asChild>
+                          <SidebarMenuSubButton asChild isActive={isActive(subItem.url)}>
                             <a href={subItem.url}>
                               <span>{subItem.title}</span>
                             </a>

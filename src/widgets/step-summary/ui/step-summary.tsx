@@ -48,11 +48,9 @@ export function StepSummary() {
 
   return (
     <div className="p-6 space-y-6">
-      {/* 헤더 */}
       <div className="space-y-4">
         <h1 className="text-3xl font-bold">단계별 요약</h1>
         
-        {/* 단계 선택 탭 */}
         <div className="flex gap-2">
           {[1, 2, 3].map((step) => (
             <Button
@@ -67,7 +65,6 @@ export function StepSummary() {
         </div>
       </div>
 
-      {/* 단계별 통계 카드 */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="pb-3">
@@ -116,12 +113,9 @@ export function StepSummary() {
         </Card>
       </div>
 
-      {/* 차트 섹션 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <StepChart stepData={stepData} stepNumber={selectedStep} />
       </div>
-
-      {/* 환아별 상세 정보 */}
       <Card>
         <CardHeader>
           <CardTitle>{selectedStep}단계 환아별 상세 현황</CardTitle>

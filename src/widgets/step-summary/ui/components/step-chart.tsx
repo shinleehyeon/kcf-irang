@@ -39,7 +39,6 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
     responseTimeProgressData.push(sessionData);
   }
 
-  // 환아별 평균 정확도 데이터
   const averageAccuracyData = stepData.map((patient) => ({
     name: patient.patientName,
     averageAccuracy: patient.averageAccuracy,
@@ -48,16 +47,15 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
   }));
 
   const chartConfig = {
-    '김○○': { color: '#3b82f6' }, // 파란색
-    '박○○': { color: '#ef4444' }, // 빨간색  
-    '최○○': { color: '#22c55e' }, // 초록색
-    '홍○○': { color: '#f59e0b' }, // 주황색
-    '정○○': { color: '#8b5cf6' }, // 보라색
+    '김○○': { color: '#3b82f6' }, 
+    '박○○': { color: '#ef4444' }, 
+    '최○○': { color: '#22c55e' },
+    '홍○○': { color: '#f59e0b' }, 
+    '정○○': { color: '#8b5cf6' }, 
   };
 
   return (
     <>
-      {/* 반응 시간 추이 차트 */}
       <Card>
         <CardHeader>
           <CardTitle>{stepNumber}단계 선지 선택 반응 시간 추이</CardTitle>
@@ -97,7 +95,6 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
         </CardContent>
       </Card>
 
-      {/* 환아별 평균 정확도 차트 */}
       <Card>
         <CardHeader>
           <CardTitle>{stepNumber}단계 환아별 평균 정확도</CardTitle>
