@@ -1,1 +1,1 @@
-export { PatientManagement } from './ui'
+export { PatientManagement } from './ui';

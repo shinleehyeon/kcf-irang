@@ -1,1 +1,1 @@
-export { TrainingSummary } from "./ui" 
+export { TrainingSummary } from './ui';

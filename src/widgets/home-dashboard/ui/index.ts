@@ -1,1 +1,1 @@
-export { HomeDashboard } from './home-dashboard'
+export { HomeDashboard } from './home-dashboard';

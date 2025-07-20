@@ -1,1 +1,1 @@
-export { MemberGrid } from './member-grid'
+export { MemberGrid } from './member-grid';

@@ -1,1 +1,1 @@
-export { PatientManagePage } from './patient-manage-page'
+export { PatientManagePage } from './patient-manage-page';

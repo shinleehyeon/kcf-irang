@@ -1,1 +1,1 @@
-export { sidebarData } from './sidebar-data'
+export { sidebarData } from './sidebar-data';

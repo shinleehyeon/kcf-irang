@@ -1,1 +1,1 @@
-export { PatientManagePage } from './ui'
+export { PatientManagePage } from './ui';

@@ -1,14 +1,8 @@
-"use client"
+'use client';
 
-import {
-  LogOut,
-} from "lucide-react"
+import { LogOut } from 'lucide-react';
 
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +10,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from '@/components/ui/dropdown-menu';
 import {
   Sidebar,
   SidebarContent,
@@ -33,8 +27,8 @@ import {
   SidebarMenuSubItem,
   SidebarRail,
   SidebarTrigger,
-} from "@/components/ui/sidebar"
-import { sidebarData } from "../model/sidebar-data"
+} from '@/components/ui/sidebar';
+import { sidebarData } from '../model/sidebar-data';
 
 export function AppSidebar() {
   return (
@@ -42,7 +36,7 @@ export function AppSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarTrigger/>
+            <SidebarTrigger />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
@@ -153,17 +147,21 @@ export function AppSidebar() {
                   <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                     <Avatar className="h-8 w-8 rounded-lg">
                       <AvatarImage src="/avatars/01.png" alt="사용자" />
-                      <AvatarFallback className="rounded-lg">관리</AvatarFallback>
+                      <AvatarFallback className="rounded-lg">
+                        관리
+                      </AvatarFallback>
                     </Avatar>
                     <div className="grid flex-1 text-left text-sm leading-tight">
                       <span className="truncate font-semibold">의료진</span>
-                      <span className="truncate text-xs">admin@example.com</span>
+                      <span className="truncate text-xs">
+                        admin@example.com
+                      </span>
                     </div>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
-                  <LogOut/>
+                  <LogOut />
                   로그아웃
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -173,5 +171,5 @@ export function AppSidebar() {
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
-  )
-} 
+  );
+}

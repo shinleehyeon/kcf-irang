@@ -1,30 +1,39 @@
-"use client"
+'use client';
 
-import React from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ChartContainer, ChartTooltip } from "@/components/ui/chart"
-import { PieChart, Pie, Cell } from 'recharts'
+import React from 'react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
+import { PieChart, Pie, Cell } from 'recharts';
 
 interface DiagnosisDistributionData {
-  name: string
-  value: number
-  percentage: number
-  color: string
+  name: string;
+  value: number;
+  percentage: number;
+  color: string;
 }
 
 interface ChartConfig {
   [key: string]: {
-    label: string
-    color: string
-  }
+    label: string;
+    color: string;
+  };
 }
 
 interface DiagnosisDistributionChartProps {
-  data: DiagnosisDistributionData[]
-  chartConfig: ChartConfig
+  data: DiagnosisDistributionData[];
+  chartConfig: ChartConfig;
 }
 
-export function DiagnosisDistributionChart({ data, chartConfig }: DiagnosisDistributionChartProps) {
+export function DiagnosisDistributionChart({
+  data,
+  chartConfig,
+}: DiagnosisDistributionChartProps) {
   return (
     <Card>
       <CardHeader>
@@ -46,7 +55,7 @@ export function DiagnosisDistributionChart({ data, chartConfig }: DiagnosisDistr
                 <Cell key={`cell-${index}`} fill={entry.color} />
               ))}
             </Pie>
-            <ChartTooltip 
+            <ChartTooltip
               content={({ active, payload }) => {
                 if (active && payload && payload.length) {
                   const data = payload[0].payload;
@@ -64,13 +73,13 @@ export function DiagnosisDistributionChart({ data, chartConfig }: DiagnosisDistr
             />
           </PieChart>
         </ChartContainer>
-        
+
         <div className="flex flex-col gap-2 mt-4">
           {data.map((item) => (
             <div key={item.name} className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div 
-                  className="w-3 h-3 rounded-full" 
+                <div
+                  className="w-3 h-3 rounded-full"
                   style={{ backgroundColor: item.color }}
                 />
                 <span className="text-sm">{item.name}</span>
@@ -83,5 +92,5 @@ export function DiagnosisDistributionChart({ data, chartConfig }: DiagnosisDistr
         </div>
       </CardContent>
     </Card>
-  )
-} 
+  );
+}

@@ -1,5 +1,5 @@
-import { HomeHeader } from "@/widgets/home-header"
-import { HomeDashboard } from "@/widgets/home-dashboard"
+import { HomeHeader } from '@/widgets/home-header';
+import { HomeDashboard } from '@/widgets/home-dashboard';
 
 export function HomePage() {
   return (
@@ -7,5 +7,5 @@ export function HomePage() {
       <HomeHeader />
       <HomeDashboard />
     </div>
-  )
+  );
 }

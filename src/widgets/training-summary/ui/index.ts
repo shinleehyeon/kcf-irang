@@ -1,2 +1,2 @@
-export { TrainingSummary } from "./training-summary"
-export * from "./components" 
+export { TrainingSummary } from './training-summary';
+export * from './components';

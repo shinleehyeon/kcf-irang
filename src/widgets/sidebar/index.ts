@@ -1,2 +1,2 @@
-export { AppSidebar } from './ui'
-export { sidebarData } from './model'
+export { AppSidebar } from './ui';
+export { sidebarData } from './model';

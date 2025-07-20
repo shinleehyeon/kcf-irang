@@ -1,10 +1,10 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
-import { User, Clock } from "lucide-react"
-import { memberData, type Member } from "../model/member-data"
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { User, Clock } from 'lucide-react';
+import { memberData, type Member } from '../model/member-data';
 
 interface MemberCardProps {
-  member: Member
+  member: Member;
 }
 
 function MemberCard({ member }: MemberCardProps) {
@@ -18,16 +18,18 @@ function MemberCard({ member }: MemberCardProps) {
       </Avatar>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <h3 className="font-medium truncate transition-colors duration-300">{member.name}</h3>
+          <h3 className="font-medium truncate transition-colors duration-300">
+            {member.name}
+          </h3>
         </div>
         <div className="flex items-center gap-2 mt-1">
           {member.status && (
             <Badge
               variant="secondary"
               className={`text-xs transition-all duration-300 ${
-                member.status === "활성"
-                  ? "bg-green-100 text-green-700"
-                  : "bg-yellow-100 text-yellow-700"
+                member.status === '활성'
+                  ? 'bg-green-100 text-green-700'
+                  : 'bg-yellow-100 text-yellow-700'
               }`}
             >
               {member.status}
@@ -44,7 +46,7 @@ function MemberCard({ member }: MemberCardProps) {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 export function MemberGrid() {
@@ -54,5 +56,5 @@ export function MemberGrid() {
         <MemberCard key={member.id} member={member} />
       ))}
     </div>
-  )
+  );
 }

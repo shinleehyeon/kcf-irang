@@ -1,1 +1,1 @@
-export { HomeHeader } from './ui'
+export { HomeHeader } from './ui';

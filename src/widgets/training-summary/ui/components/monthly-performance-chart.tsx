@@ -1,48 +1,76 @@
-"use client"
+'use client';
 
-import React, { useState } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContainer } from 'recharts'
+import React, { useState } from 'react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+} from 'recharts';
 
 interface PatientPerformanceData {
-  month: string
-  [key: string]: string | number
+  month: string;
+  [key: string]: string | number;
 }
 
 interface ChartConfig {
   [key: string]: {
-    label: string
-    color: string
-  }
+    label: string;
+    color: string;
+  };
 }
 
 interface MonthlyPerformanceChartProps {
-  data: PatientPerformanceData[]
-  chartConfig: ChartConfig
+  data: PatientPerformanceData[];
+  chartConfig: ChartConfig;
 }
 
-export function MonthlyPerformanceChart({ data, chartConfig }: MonthlyPerformanceChartProps) {
-  const [selectedPatients, setSelectedPatients] = useState<string[]>(Object.keys(chartConfig))
+export function MonthlyPerformanceChart({
+  data,
+  chartConfig,
+}: MonthlyPerformanceChartProps) {
+  const [selectedPatients, setSelectedPatients] = useState<string[]>(
+    Object.keys(chartConfig)
+  );
 
   const handlePatientSelect = (value: string) => {
-    if (value === "all") {
-      setSelectedPatients(Object.keys(chartConfig))
-    } else if (value === "none") {
-      setSelectedPatients([])
+    if (value === 'all') {
+      setSelectedPatients(Object.keys(chartConfig));
+    } else if (value === 'none') {
+      setSelectedPatients([]);
     } else {
-      setSelectedPatients([value])
+      setSelectedPatients([value]);
     }
-  }
+  };
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>환아별 월별 성과 추이</CardTitle>
         <CardDescription>각 환아의 최근 12개월 훈련 성과 변화</CardDescription>
-        
-        {/* 환아 선택 드롭다운 */}
+
         <div className="flex items-center gap-4 mt-4">
           <span className="text-sm font-medium">환아 선택:</span>
           <Select onValueChange={handlePatientSelect} defaultValue="all">
@@ -55,8 +83,8 @@ export function MonthlyPerformanceChart({ data, chartConfig }: MonthlyPerformanc
               {Object.entries(chartConfig).map(([key, value]) => (
                 <SelectItem key={key} value={key}>
                   <div className="flex items-center gap-2">
-                    <div 
-                      className="w-3 h-3 rounded-full" 
+                    <div
+                      className="w-3 h-3 rounded-full"
                       style={{ backgroundColor: value.color }}
                     />
                     {value.label}
@@ -65,20 +93,22 @@ export function MonthlyPerformanceChart({ data, chartConfig }: MonthlyPerformanc
               ))}
             </SelectContent>
           </Select>
-          
-          {/* 선택된 환아 표시 */}
-          {selectedPatients.length > 0 && selectedPatients.length < Object.keys(chartConfig).length && (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              선택됨: 
-              {selectedPatients.map(key => chartConfig[key]?.label).join(", ")}
-            </div>
-          )}
+
+          {selectedPatients.length > 0 &&
+            selectedPatients.length < Object.keys(chartConfig).length && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                선택됨:
+                {selectedPatients
+                  .map((key) => chartConfig[key]?.label)
+                  .join(', ')}
+              </div>
+            )}
         </div>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="h-[400px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart 
+            <LineChart
               data={data}
               margin={{
                 top: 20,
@@ -88,37 +118,43 @@ export function MonthlyPerformanceChart({ data, chartConfig }: MonthlyPerformanc
               }}
             >
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis 
-                dataKey="month" 
-                tick={{ fontSize: 12 }}
-                interval={0}
-              />
-              <YAxis 
-                tick={{ fontSize: 12 }}
-                domain={[0, 100]}
-              />
+              <XAxis dataKey="month" tick={{ fontSize: 12 }} interval={0} />
+              <YAxis tick={{ fontSize: 12 }} domain={[0, 100]} />
               <ChartTooltip content={<ChartTooltipContent />} />
               <Legend />
-                              {Object.entries(chartConfig).map(([key, value]) => (
-                  <Line 
-                    key={key}
-                    type="monotone" 
-                    dataKey={key} 
-                    stroke={selectedPatients.includes(key) ? value.color : "#e5e7eb"}
-                    strokeWidth={selectedPatients.includes(key) ? 3 : 1}
-                    name={value.label}
-                    dot={false}
-                    activeDot={selectedPatients.includes(key) ? 
-                      { r: 6, fill: value.color, strokeWidth: 2, stroke: "#fff" } : 
-                      { r: 4, fill: "#e5e7eb", strokeWidth: 1, stroke: "#fff" }
-                    }
-                    connectNulls={false}
-                  />
-                ))}
+              {Object.entries(chartConfig).map(([key, value]) => (
+                <Line
+                  key={key}
+                  type="monotone"
+                  dataKey={key}
+                  stroke={
+                    selectedPatients.includes(key) ? value.color : '#e5e7eb'
+                  }
+                  strokeWidth={selectedPatients.includes(key) ? 3 : 1}
+                  name={value.label}
+                  dot={false}
+                  activeDot={
+                    selectedPatients.includes(key)
+                      ? {
+                          r: 6,
+                          fill: value.color,
+                          strokeWidth: 2,
+                          stroke: '#fff',
+                        }
+                      : {
+                          r: 4,
+                          fill: '#e5e7eb',
+                          strokeWidth: 1,
+                          stroke: '#fff',
+                        }
+                  }
+                  connectNulls={false}
+                />
+              ))}
             </LineChart>
           </ResponsiveContainer>
         </ChartContainer>
       </CardContent>
     </Card>
-  )
-} 
+  );
+}

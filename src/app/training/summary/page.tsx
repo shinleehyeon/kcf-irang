@@ -1,4 +1,4 @@
-"use client"
+'use client';
 
 import {
   Breadcrumb,
@@ -7,9 +7,9 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
-import { Home } from "lucide-react"
-import { TrainingSummary } from "@/widgets/training-summary"
+} from '@/components/ui/breadcrumb';
+import { Home } from 'lucide-react';
+import { TrainingSummary } from '@/widgets/training-summary';
 
 export default function TrainingSummaryPage() {
   return (
@@ -38,5 +38,5 @@ export default function TrainingSummaryPage() {
 
       <TrainingSummary />
     </div>
-  )
-} 
+  );
+}

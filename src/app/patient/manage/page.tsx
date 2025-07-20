@@ -1,4 +1,4 @@
-"use client"
+'use client';
 
 import {
   Breadcrumb,
@@ -7,9 +7,9 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
-import { Home } from "lucide-react"
-import { PatientManagement } from "@/widgets/patient-management"
+} from '@/components/ui/breadcrumb';
+import { Home } from 'lucide-react';
+import { PatientManagement } from '@/widgets/patient-management';
 
 export default function PatientManage() {
   return (
@@ -38,5 +38,5 @@ export default function PatientManage() {
 
       <PatientManagement />
     </div>
-  )
+  );
 }

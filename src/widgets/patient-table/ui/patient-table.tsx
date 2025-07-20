@@ -1,5 +1,5 @@
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -7,33 +7,33 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
-import { Edit, Trash2, Phone } from "lucide-react"
-import { patientData, type Patient } from "../model/patient-data"
+} from '@/components/ui/table';
+import { Edit, Trash2, Phone } from 'lucide-react';
+import { patientData, type Patient } from '../model/patient-data';
 
-function getStatusColor(status: Patient["status"]) {
+function getStatusColor(status: Patient['status']) {
   switch (status) {
-    case "활성":
-      return "bg-green-100 text-green-700"
-    case "경고":
-      return "bg-yellow-100 text-yellow-700"
-    case "비활성":
-      return "bg-gray-100 text-gray-700"
+    case '활성':
+      return 'bg-green-100 text-green-700';
+    case '경고':
+      return 'bg-yellow-100 text-yellow-700';
+    case '비활성':
+      return 'bg-gray-100 text-gray-700';
     default:
-      return "bg-gray-100 text-gray-700"
+      return 'bg-gray-100 text-gray-700';
   }
 }
 
-function getStepColor(step: Patient["currentStep"]) {
+function getStepColor(step: Patient['currentStep']) {
   switch (step) {
     case 1:
-      return "bg-blue-100 text-blue-700"
+      return 'bg-blue-100 text-blue-700';
     case 2:
-      return "bg-orange-100 text-orange-700"
+      return 'bg-orange-100 text-orange-700';
     case 3:
-      return "bg-green-100 text-green-700"
+      return 'bg-green-100 text-green-700';
     default:
-      return "bg-gray-100 text-gray-700"
+      return 'bg-gray-100 text-gray-700';
   }
 }
 
@@ -60,7 +60,7 @@ export function PatientTable() {
               <TableCell className="font-medium">{patient.name}</TableCell>
               <TableCell>{patient.age}</TableCell>
               <TableCell>
-                <Badge 
+                <Badge
                   variant="secondary"
                   className={`text-xs ${getStatusColor(patient.status)}`}
                 >
@@ -70,7 +70,7 @@ export function PatientTable() {
               <TableCell>{patient.diagnosis}</TableCell>
               <TableCell>{patient.lastSession}</TableCell>
               <TableCell>
-                <Badge 
+                <Badge
                   variant="secondary"
                   className={`text-xs ${getStepColor(patient.currentStep)}`}
                 >
@@ -99,5 +99,5 @@ export function PatientTable() {
         </TableBody>
       </Table>
     </div>
-  )
+  );
 }

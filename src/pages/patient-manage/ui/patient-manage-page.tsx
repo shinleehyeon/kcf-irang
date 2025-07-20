@@ -1,4 +1,4 @@
-import { SidebarTrigger } from "@/components/ui/sidebar"
+import { SidebarTrigger } from '@/components/ui/sidebar';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -6,9 +6,9 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
-import { Separator } from "@/components/ui/separator"
-import { PatientManagement } from "@/widgets/patient-management"
+} from '@/components/ui/breadcrumb';
+import { Separator } from '@/components/ui/separator';
+import { PatientManagement } from '@/widgets/patient-management';
 
 export function PatientManagePage() {
   return (
@@ -33,5 +33,5 @@ export function PatientManagePage() {
 
       <PatientManagement />
     </div>
-  )
+  );
 }
