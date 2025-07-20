@@ -66,8 +66,8 @@ export class TrainingSession extends Model {
   // @HasOne(() => ReactionSession)
   // reactionSession: ReactionSession | null;
 
-  @HasMany(() => Expression)
-  expressionSessions: Expression[] | null;
+  // @HasMany(() => Expression)
+  // expressionSessions: Expression[] | null;
 
   @Column({
     type: DataType.INTEGER,

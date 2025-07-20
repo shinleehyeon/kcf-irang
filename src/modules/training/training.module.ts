@@ -5,6 +5,7 @@ import { EmotionQuiz } from 'src/shared/entities/training/1_cognition/quiz.entit
 import { ReactionScenario } from 'src/shared/entities/training/2_reaction/scenario.entity';
 import { ReactionSession } from 'src/shared/entities/training/2_reaction/session.entity';
 import { Expression } from 'src/shared/entities/training/3_expression/expression.entity';
+import { ExpressionSession } from 'src/shared/entities/training/3_expression/session.entity';
 import { TrainingSession } from 'src/shared/entities/training/training.entity';
 import { Child } from 'src/shared/entities/users/child.entity';
 import { HttpModule } from '@nestjs/axios';
@@ -30,6 +31,7 @@ import { ExpressionService } from './3_expression/expression.service';
       ReactionScenario,
       ReactionSession,
       Expression,
+      ExpressionSession,
       TrainingSession,
       Child,
     ]),

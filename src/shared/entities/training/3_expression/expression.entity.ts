@@ -7,9 +7,8 @@ import {
   ForeignKey,
   BelongsTo,
 } from 'sequelize-typescript';
-import { Child } from '../../users/child.entity';
-import { TrainingSession } from '../training.entity';
 import { Sentiment } from 'src/shared/enums/sentiments.enum';
+import { ExpressionSession } from './session.entity';
 
 @Table({
   tableName: 'expression',
@@ -23,25 +22,15 @@ export class Expression extends Model {
   })
   uuid: string;
 
-  @ForeignKey(() => Child)
+  @ForeignKey(() => ExpressionSession)
   @Column({
     type: DataType.UUID,
     allowNull: false,
   })
-  childId: string;
+  expressionSessionId: string;
 
-  @BelongsTo(() => Child)
-  child: Child;
-
-  @ForeignKey(() => TrainingSession)
-  @Column({
-    type: DataType.UUID,
-    allowNull: false,
-  })
-  trainingSessionId: string;
-
-  @BelongsTo(() => TrainingSession)
-  trainingSession: TrainingSession;
+  @BelongsTo(() => ExpressionSession)
+  expressionSession: ExpressionSession;
 
   @Column({
     type: DataType.STRING,
@@ -56,34 +45,41 @@ export class Expression extends Model {
   expressionAccuracyScore: number | null;
 
   @Column({
+    type: DataType.INTEGER,
+    allowNull: true,
+  })
+  timeTakenSeconds: number | null;
+
+  @Column({
     type: DataType.ARRAY(DataType.STRING),
     allowNull: true,
   })
-  childVideoURL: string[] | null;
+  childVideoURL: string;
 
   @Column({
-    type: DataType.INTEGER,
+    type: DataType.FLOAT,
     allowNull: true,
   })
-  responseLengthMin: number | null;
+  accuracyScore: number | null;
 
   @Column({
-    type: DataType.INTEGER,
+    type: DataType.FLOAT,
     allowNull: true,
+    defaultValue: -1,
   })
-  responseLengthMax: number | null;
+  responseLength: number | null;
 
   @Column({
-    type: DataType.INTEGER,
+    type: DataType.DATE,
     allowNull: true,
   })
-  responseLengthMean: number | null;
+  startedAt: Date | null;
 
   @Column({
-    type: DataType.INTEGER,
+    type: DataType.DATE,
     allowNull: true,
   })
-  responseLengthMedian: number | null;
+  completedAt: Date | null;
 
   @Column({
     type: DataType.DATE,
