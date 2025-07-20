@@ -56,7 +56,10 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive(sidebarData.home.url)}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={isActive(sidebarData.home.url)}
+                >
                   <a href={sidebarData.home.url}>
                     <sidebarData.home.icon />
                     <span>{sidebarData.home.title}</span>
@@ -81,7 +84,10 @@ export function AppSidebar() {
                     <SidebarMenuSub>
                       {item.items.map((subItem) => (
                         <SidebarMenuSubItem key={subItem.title}>
-                          <SidebarMenuSubButton asChild isActive={isActive(subItem.url)}>
+                          <SidebarMenuSubButton
+                            asChild
+                            isActive={isActive(subItem.url)}
+                          >
                             <a href={subItem.url}>
                               <span>{subItem.title}</span>
                             </a>
@@ -110,7 +116,10 @@ export function AppSidebar() {
                     <SidebarMenuSub>
                       {item.items.map((subItem) => (
                         <SidebarMenuSubItem key={subItem.title}>
-                          <SidebarMenuSubButton asChild isActive={isActive(subItem.url)}>
+                          <SidebarMenuSubButton
+                            asChild
+                            isActive={isActive(subItem.url)}
+                          >
                             <a href={subItem.url}>
                               <span>{subItem.title}</span>
                             </a>

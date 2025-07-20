@@ -1,8 +1,20 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, BarChart, Bar } from 'recharts';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+} from 'recharts';
 import { StepTrainingData } from '../../model/step-data';
 
 interface StepChartProps {
@@ -18,15 +30,15 @@ interface ChartDataPoint {
 
 export function StepChart({ stepData, stepNumber }: StepChartProps) {
   // 반응 시간 추이 차트 데이터 생성 - 세션별로 모든 환아 데이터를 포함
-  const maxSessions = Math.max(...stepData.map(p => p.sessions.length));
+  const maxSessions = Math.max(...stepData.map((p) => p.sessions.length));
   const responseTimeProgressData = [];
-  
+
   for (let i = 0; i < maxSessions; i++) {
     const sessionData: ChartDataPoint = {
       session: `세션 ${i + 1}`,
       date: '',
     };
-    
+
     stepData.forEach((patient) => {
       if (patient.sessions[i]) {
         sessionData[patient.patientName] = patient.sessions[i].responseTime;
@@ -35,7 +47,7 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
         }
       }
     });
-    
+
     responseTimeProgressData.push(sessionData);
   }
 
@@ -47,11 +59,11 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
   }));
 
   const chartConfig = {
-    '김○○': { color: '#3b82f6' }, 
-    '박○○': { color: '#ef4444' }, 
+    '김○○': { color: '#3b82f6' },
+    '박○○': { color: '#ef4444' },
     '최○○': { color: '#22c55e' },
-    '홍○○': { color: '#f59e0b' }, 
-    '정○○': { color: '#8b5cf6' }, 
+    '홍○○': { color: '#f59e0b' },
+    '정○○': { color: '#8b5cf6' },
   };
 
   return (
@@ -75,7 +87,11 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
                   tickLine={false}
                   axisLine={false}
                   domain={[0, 10]}
-                  label={{ value: '반응 시간 (초)', angle: -90, position: 'insideLeft' }}
+                  label={{
+                    value: '반응 시간 (초)',
+                    angle: -90,
+                    position: 'insideLeft',
+                  }}
                 />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 {stepData.map((patient) => (
@@ -83,7 +99,11 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
                     key={patient.patientId}
                     type="monotone"
                     dataKey={patient.patientName}
-                    stroke={chartConfig[patient.patientName as keyof typeof chartConfig]?.color}
+                    stroke={
+                      chartConfig[
+                        patient.patientName as keyof typeof chartConfig
+                      ]?.color
+                    }
                     strokeWidth={2}
                     dot={{ r: 0 }}
                     activeDot={{ r: 4 }}
@@ -117,10 +137,7 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
                 />
                 <ChartTooltip
                   content={<ChartTooltipContent />}
-                  formatter={(value) => [
-                    `${value}%`,
-                    '평균 정확도'
-                  ]}
+                  formatter={(value) => [`${value}%`, '평균 정확도']}
                 />
                 <Bar
                   dataKey="averageAccuracy"
@@ -134,4 +151,4 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
       </Card>
     </>
   );
-} 
+}

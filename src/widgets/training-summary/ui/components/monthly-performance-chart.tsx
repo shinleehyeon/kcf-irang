@@ -131,8 +131,8 @@ export function MonthlyPerformanceChart({
                     selectedPatients.includes(key) ? value.color : '#e5e7eb'
                   }
                   fill={
-                    selectedPatients.includes(key) 
-                      ? `${value.color}40` 
+                    selectedPatients.includes(key)
+                      ? `${value.color}40`
                       : '#e5e7eb20'
                   }
                   strokeWidth={selectedPatients.includes(key) ? 2 : 1}

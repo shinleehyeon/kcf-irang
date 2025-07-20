@@ -50,7 +50,7 @@ export function StepSummary() {
     <div className="p-6 space-y-6">
       <div className="space-y-4">
         <h1 className="text-3xl font-bold">단계별 요약</h1>
-        
+
         <div className="flex gap-2">
           {[1, 2, 3].map((step) => (
             <Button
@@ -73,7 +73,9 @@ export function StepSummary() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stepStats.totalPatients}명</div>
+            <div className="text-2xl font-bold">
+              {stepStats.totalPatients}명
+            </div>
           </CardContent>
         </Card>
 
@@ -84,7 +86,9 @@ export function StepSummary() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stepStats.averageResponseTime}초</div>
+            <div className="text-2xl font-bold">
+              {stepStats.averageResponseTime}초
+            </div>
           </CardContent>
         </Card>
 
@@ -95,7 +99,9 @@ export function StepSummary() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stepStats.averageProgress}%</div>
+            <div className="text-2xl font-bold">
+              {stepStats.averageProgress}%
+            </div>
             <Progress value={stepStats.averageProgress} className="mt-2" />
           </CardContent>
         </Card>
@@ -107,7 +113,9 @@ export function StepSummary() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stepStats.completionRate}%</div>
+            <div className="text-2xl font-bold">
+              {stepStats.completionRate}%
+            </div>
             <Progress value={stepStats.completionRate} className="mt-2" />
           </CardContent>
         </Card>
@@ -162,4 +170,4 @@ export function StepSummary() {
       </Card>
     </div>
   );
-} 
+}

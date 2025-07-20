@@ -1,1 +1,1 @@
-export { StepChart } from './step-chart'; 
+export { StepChart } from './step-chart';
