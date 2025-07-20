@@ -1,21 +1,38 @@
+import { Controller, Get, Post, Body, Param, Delete } from '@nestjs/common';
 import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-} from '@nestjs/common';
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiOkResponse,
+} from '@nestjs/swagger';
 import { ReactionService } from './reaction.service';
-import { Create2ReactionDto } from './dto/create-2_reaction.dto';
-import { Update2ReactionDto } from './dto/update-2_reaction.dto';
+import {
+  CreateScenarioDto,
+  CreateScenarioResponseDto,
+} from './dto/create-scenario.dto';
+import {
+  GetScenariosDto,
+  GetScenariosResponseDto,
+  DeleteScenarioDto,
+  LinkVoiceUrlDto,
+  GetVoiceUrlDto,
+  GetVoiceUrlResponseDto,
+} from './dto/scenario.dto';
+import {
+  StartSessionDto,
+  StartSessionResponseDto,
+  EndSessionDto,
+  EndSessionResponseDto,
+  PutSessionDataDto,
+  PutSessionDataResponseDto,
+} from './dto/session.dto';
 
+@ApiTags('2 - Reaction')
 @Controller('training/reaction')
 export class ReactionController {
   /*
-    required functions;
-    
+  required functions:
     # scenario functions
     - create scenarios
     - get scenarios
@@ -26,35 +43,152 @@ export class ReactionController {
     # session functions
     - start session
     - end session
-    - put session
+    - put session data
   */
   constructor(private readonly reactionService: ReactionService) {}
 
-  @Post()
-  create(@Body() create2ReactionDto: Create2ReactionDto) {
-    return this.reactionService.create(create2ReactionDto);
+  @Post('scenarios')
+  @ApiOperation({ summary: '반응 훈련 시나리오 생성' })
+  @ApiOkResponse({ type: CreateScenarioResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: '잘못된 요청입니다.',
+  })
+  async createScenario(
+    @Body() createScenarioDto: CreateScenarioDto,
+  ): Promise<CreateScenarioResponseDto> {
+    return this.reactionService.createScenario(
+      createScenarioDto.childId,
+      createScenarioDto.summary,
+    );
   }
 
-  @Get()
-  findAll() {
-    return this.reactionService.findAll();
+  @Get('scenarios')
+  @ApiOperation({ summary: '반응 훈련 시나리오 목록 조회' })
+  @ApiOkResponse({ type: GetScenariosResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: '잘못된 요청입니다.',
+  })
+  async getScenarios(
+    @Body() getScenariosDto: GetScenariosDto,
+  ): Promise<GetScenariosResponseDto> {
+    return this.reactionService.getScenarios(getScenariosDto.childId);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.reactionService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() update2ReactionDto: Update2ReactionDto,
+  @Delete('scenarios/:scenarioId')
+  @ApiOperation({ summary: '반응 훈련 시나리오 삭제' })
+  @ApiParam({
+    name: 'scenarioId',
+    description: '시나리오 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiOkResponse({ description: '시나리오가 성공적으로 삭제되었습니다.' })
+  @ApiResponse({
+    status: 400,
+    description: '잘못된 요청입니다.',
+  })
+  async deleteScenario(
+    @Param('scenarioId') scenarioId: string,
+    @Body() deleteScenarioDto: DeleteScenarioDto,
   ) {
-    return this.reactionService.update(+id, update2ReactionDto);
+    return this.reactionService.deleteScenario(
+      deleteScenarioDto.childId,
+      scenarioId,
+    );
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.reactionService.remove(+id);
+  @Post('scenarios/:scenarioId/voice')
+  @ApiOperation({ summary: '시나리오에 음성 URL 연결' })
+  @ApiParam({
+    name: 'scenarioId',
+    description: '시나리오 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiOkResponse({ description: '음성 URL이 성공적으로 연결되었습니다.' })
+  @ApiResponse({
+    status: 400,
+    description: '잘못된 요청입니다.',
+  })
+  async linkVoiceUrl(
+    @Param('scenarioId') scenarioId: string,
+    @Body() linkVoiceUrlDto: LinkVoiceUrlDto,
+  ) {
+    return this.reactionService.linkVoiceUrl(
+      linkVoiceUrlDto.childId,
+      scenarioId,
+      linkVoiceUrlDto.voiceUrl,
+    );
+  }
+
+  @Get('scenarios/:scenarioId/voice')
+  @ApiOperation({ summary: '시나리오 음성 URL 조회' })
+  @ApiParam({
+    name: 'scenarioId',
+    description: '시나리오 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiOkResponse({ type: GetVoiceUrlResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: '잘못된 요청입니다.',
+  })
+  async getVoiceUrl(
+    @Param('scenarioId') scenarioId: string,
+    @Body() getVoiceUrlDto: GetVoiceUrlDto,
+  ): Promise<GetVoiceUrlResponseDto> {
+    return this.reactionService.getVoiceUrl(getVoiceUrlDto.childId, scenarioId);
+  }
+
+  @Post('sessions')
+  @ApiOperation({ summary: '반응 훈련 세션 시작' })
+  @ApiOkResponse({ type: StartSessionResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: '잘못된 요청입니다.',
+  })
+  async startSession(
+    @Body() startSessionDto: StartSessionDto,
+  ): Promise<StartSessionResponseDto> {
+    return this.reactionService.startSession(startSessionDto.childId);
+  }
+
+  @Post('sessions/:sessionId/end')
+  @ApiOperation({ summary: '반응 훈련 세션 종료' })
+  @ApiParam({
+    name: 'sessionId',
+    description: '세션 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiOkResponse({ type: EndSessionResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: '잘못된 요청입니다.',
+  })
+  async endSession(
+    @Param('sessionId') sessionId: string,
+    @Body() endSessionDto: EndSessionDto,
+  ): Promise<EndSessionResponseDto> {
+    return this.reactionService.endSession(endSessionDto.childId, sessionId);
+  }
+
+  @Post('sessions/:sessionId/data')
+  @ApiOperation({ summary: '반응 훈련 세션 데이터 업데이트' })
+  @ApiParam({
+    name: 'sessionId',
+    description: '세션 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiOkResponse({ type: PutSessionDataResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: '잘못된 요청입니다.',
+  })
+  async putSessionData(
+    @Param('sessionId') sessionId: string,
+    @Body() putSessionDataDto: PutSessionDataDto,
+  ): Promise<PutSessionDataResponseDto> {
+    const { childId, ...sessionData } = putSessionDataDto;
+    return this.reactionService.putSessionData(childId, sessionId, sessionData);
   }
 }

@@ -9,7 +9,6 @@ import {
   BelongsTo,
 } from 'sequelize-typescript';
 import { UploadFile } from '../uploads/upload-files.entity';
-import { TrainingSession } from '../training/training.entity';
 import { Manager } from './manager.entity';
 
 @Table({
@@ -17,7 +16,7 @@ import { Manager } from './manager.entity';
   timestamps: true,
   defaultScope: {
     attributes: {
-      exclude: ['uploadFiles', 'trainingSessions'],
+      exclude: ['uploadFiles'],
     },
   },
 })
@@ -106,9 +105,6 @@ export class Child extends Model {
     allowNull: true,
   })
   trainingEndDate: Date | null;
-
-  @HasMany(() => TrainingSession)
-  trainingSessions: TrainingSession[];
 
   @HasMany(() => UploadFile)
   uploadFiles: UploadFile[];
