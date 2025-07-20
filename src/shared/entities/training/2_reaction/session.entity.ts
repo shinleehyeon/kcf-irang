@@ -6,8 +6,8 @@ import {
   Table,
 } from 'sequelize-typescript';
 import { Column, DataType, PrimaryKey } from 'sequelize-typescript';
-import { TrainingSession } from '../training.entity';
 import { ReactionScenario } from './scenario.entity';
+import { Child } from '../../users/child.entity';
 
 @Table({
   tableName: 'reaction_session',
@@ -21,15 +21,29 @@ export class ReactionSession extends Model {
   })
   uuid: string;
 
-  @ForeignKey(() => TrainingSession)
+  @ForeignKey(() => Child)
   @Column({
     type: DataType.UUID,
     allowNull: false,
   })
-  trainingSessionId: string;
+  childId: string;
 
-  @BelongsTo(() => TrainingSession)
-  trainingSession: TrainingSession;
+  @BelongsTo(() => Child)
+  child: Child;
+
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  })
+  totalScore: number;
+
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  })
+  totalQuestions: number;
 
   @Column({
     type: DataType.INTEGER,
@@ -60,6 +74,18 @@ export class ReactionSession extends Model {
     allowNull: true,
   })
   averageAccuracy: number;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: true,
+  })
+  startTime: Date;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: true,
+  })
+  endTime: Date;
 
   @Column({
     type: DataType.DATE,

@@ -37,7 +37,6 @@ export class ReactionScenario extends Model {
   })
   summary: string;
 
-  // 이거는 str arr로 바꿀지 의논 필요
   @Column({
     type: DataType.STRING,
     allowNull: true,
