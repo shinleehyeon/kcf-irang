@@ -8,7 +8,6 @@ import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/sequelize';
 import { EmotionQuizAttempt } from 'src/shared/entities/training/1_cognition/attempt.entity';
 import { EmotionQuiz } from 'src/shared/entities/training/1_cognition/quiz.entity';
-import { TrainingSession } from 'src/shared/entities/training/training.entity';
 import { Child } from 'src/shared/entities/users/child.entity';
 import { HttpService } from '@nestjs/axios';
 import { CogQuizGenerateRespDto } from './dto/external-api.dto';
@@ -19,8 +18,6 @@ import { Sentiment } from 'src/shared/enums/sentiments.enum';
 export class CognitionService {
   constructor(
     private readonly configService: ConfigService,
-    @InjectModel(TrainingSession)
-    private readonly trainingSessionModel: typeof TrainingSession,
     @InjectModel(EmotionQuiz)
     private readonly emotionQuizModel: typeof EmotionQuiz,
     @InjectModel(EmotionQuizAttempt)
@@ -32,30 +29,29 @@ export class CognitionService {
 
   async createSession(childId: string) {
     const child = await this.findChildByUuid(childId);
-    await this.cleanupOrphanedSession(child.uuid);
-
-    const trainingSession = await this.trainingSessionModel.create({
-      childId: child.uuid,
-      startTime: new Date(),
-      stageNumber: 1,
-      sessionType: 'cognition',
-    });
+    await this.cleanupOrphanedAttempt(child.uuid);
 
     const attempt = await this.emotionQuizAttemptModel.create({
-      trainingSessionId: trainingSession.uuid,
+      childId: child.uuid,
+      startTime: new Date(),
     });
 
     return {
-      sessionId: trainingSession.uuid,
+      sessionId: attempt.uuid,
       attemptId: attempt.uuid,
       message: 'Session started successfully',
-      startTime: trainingSession.createdAt,
+      startTime: attempt.createdAt,
     };
   }
 
   async generateQuiz(childId: string, attemptId: string) {
     await this.findChildByUuid(childId);
     const attempt = await this.findAttemptByUuid(attemptId);
+
+    // 이미 종료된 attempt인지 확인
+    if (attempt.endTime) {
+      throw new BadRequestException('Session already ended');
+    }
 
     const quizData = await this.fetchQuizFromExternalAPI();
     const options = this.generateQuizOptions(quizData.label);
@@ -66,6 +62,7 @@ export class CognitionService {
       title: '주어진 얼굴을 보고 감정을 맞춰보세요!',
       options: options,
       correctIndex: options.indexOf(Sentiment[quizData.label]),
+      loadedAt: new Date(),
     });
 
     await attempt.increment('totalQuestions');
@@ -86,6 +83,12 @@ export class CognitionService {
     await this.findChildByUuid(childId);
     const quiz = await this.findQuizByUuid(quizId);
 
+    // 해당 attempt가 종료되었는지 확인
+    const attempt = await this.findAttemptByUuid(quiz.attemptId);
+    if (attempt.endTime) {
+      throw new BadRequestException('Session already ended');
+    }
+
     this.validateQuizNotAnswered(quiz);
 
     const answerResult = await this.processQuizAnswer(quiz, selectedIndex);
@@ -105,18 +108,17 @@ export class CognitionService {
 
   async getSessionResult(childId: string, sessionId: string) {
     await this.findChildByUuid(childId);
-    const session = await this.findSessionByUuid(sessionId);
-    const attempt = await this.findAttemptWithQuizzes(session.uuid);
+    const attempt = await this.findAttemptWithQuizzes(sessionId);
 
     return {
-      sessionId: session.uuid,
+      sessionId: attempt.uuid,
       totalQuestions: attempt.totalQuestions,
       correctAnswers: attempt.correctAnswers,
       accuracy: attempt.totalScore,
       averageTimeSeconds: attempt.averageTimeSeconds,
-      startTime: session.startTime,
-      endTime: session.endTime,
-      duration: this.calculateSessionDuration(session),
+      startTime: attempt.startTime,
+      endTime: attempt.endTime,
+      duration: this.calculateAttemptDuration(attempt),
       quizzes: this.formatQuizResults(attempt.quizzes),
     };
   }
@@ -151,21 +153,11 @@ export class CognitionService {
     return quiz;
   }
 
-  private async findSessionByUuid(sessionId: string): Promise<TrainingSession> {
-    const session = await this.trainingSessionModel.findOne({
-      where: { uuid: sessionId },
-    });
-    if (!session) {
-      throw new BadRequestException('Session not found');
-    }
-    return session;
-  }
-
   private async findAttemptWithQuizzes(
-    sessionUuid: string,
+    attemptUuid: string,
   ): Promise<EmotionQuizAttempt> {
     const attempt = await this.emotionQuizAttemptModel.findOne({
-      where: { trainingSessionId: sessionUuid },
+      where: { uuid: attemptUuid },
       include: [
         {
           model: EmotionQuiz,
@@ -177,38 +169,28 @@ export class CognitionService {
     });
 
     if (!attempt) {
-      throw new NotFoundException('Attempt not found for this session');
+      throw new NotFoundException('Attempt not found');
     }
     return attempt;
   }
 
-  private async cleanupOrphanedSession(childUuid: string): Promise<void> {
-    const lastSession = await this.trainingSessionModel.findOne({
+  private async cleanupOrphanedAttempt(childUuid: string): Promise<void> {
+    const lastAttempt = await this.emotionQuizAttemptModel.findOne({
       where: {
         childId: childUuid,
-        sessionType: 'cognition',
         endTime: null,
       },
       order: [['createdAt', 'DESC']],
     });
 
-    if (!lastSession) return;
+    if (!lastAttempt) return;
 
-    const orphanedAttempt = await this.emotionQuizAttemptModel.findOne({
-      where: { trainingSessionId: lastSession.uuid },
+    await this.emotionQuizModel.destroy({
+      where: { attemptId: lastAttempt.uuid },
     });
 
-    if (orphanedAttempt) {
-      await this.emotionQuizModel.destroy({
-        where: { attemptId: orphanedAttempt.uuid },
-      });
-      await this.emotionQuizAttemptModel.destroy({
-        where: { trainingSessionId: lastSession.uuid },
-      });
-    }
-
-    await this.trainingSessionModel.destroy({
-      where: { uuid: lastSession.uuid },
+    await this.emotionQuizAttemptModel.destroy({
+      where: { uuid: lastAttempt.uuid },
     });
   }
 
@@ -317,31 +299,14 @@ export class CognitionService {
     await attempt.update({
       totalScore: accuracy,
       averageTimeSeconds: averageTime,
+      endTime: new Date(),
     });
-
-    const session = await this.trainingSessionModel.findOne({
-      where: { uuid: attempt.trainingSessionId },
-    });
-
-    if (session) {
-      await this.endSession(session.uuid);
-    }
   }
 
-  private async endSession(sessionId: string): Promise<void> {
-    const session = await this.trainingSessionModel.findOne({
-      where: { uuid: sessionId },
-    });
-    if (session && !session.endTime) {
-      session.endTime = new Date();
-      await session.save();
-    }
-  }
-
-  private calculateSessionDuration(session: TrainingSession): number {
-    if (!session.endTime) return 0;
+  private calculateAttemptDuration(attempt: EmotionQuizAttempt): number {
+    if (!attempt.endTime) return 0;
     return Math.floor(
-      (session.endTime.getTime() - session.startTime.getTime()) / 1000,
+      (attempt.endTime.getTime() - attempt.startTime.getTime()) / 1000,
     );
   }
 

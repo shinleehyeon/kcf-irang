@@ -60,8 +60,8 @@ export class TrainingSession extends Model {
   })
   sessionType: 'cognition' | 'reaction' | 'expression';
 
-  @HasOne(() => EmotionQuizAttempt)
-  cognitionQuizAttempt: EmotionQuizAttempt | null;
+  // @HasOne(() => EmotionQuizAttempt)
+  // cognitionQuizAttempt: EmotionQuizAttempt | null;
 
   @HasOne(() => ReactionSession)
   reactionSession: ReactionSession | null;

@@ -32,12 +32,6 @@ export class ReactionSession extends Model {
   trainingSession: TrainingSession;
 
   @Column({
-    type: DataType.STRING,
-    allowNull: true,
-  })
-  voiceUrl: string;
-
-  @Column({
     type: DataType.INTEGER,
     allowNull: true,
   })

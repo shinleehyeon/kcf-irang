@@ -18,7 +18,7 @@ import {
   SubmitAnswerDto,
   SubmitAnswerResponseDto,
 } from './dto/submit-answer.dto';
-import { GetResultDto, SessionResultResponseDto } from './dto/get-result.dto';
+import { SessionResultResponseDto } from './dto/get-result.dto';
 
 @ApiTags('1 - Cognition')
 @Controller('training/cognition')
@@ -46,15 +46,15 @@ export class CognitionController {
     return this.cognitionService.createSession(createSessionDto.childId);
   }
 
-  @Post('sessions/:sessionId/quizzes')
+  @Post('attempts/:attemptId/quizzes')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: '새로운 퀴즈 생성',
     description: '감정 인식 훈련을 위한 새로운 퀴즈를 생성합니다.',
   })
   @ApiParam({
-    name: 'sessionId',
-    description: '세션 ID',
+    name: 'attemptId',
+    description: '시도 ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @ApiResponse({
@@ -67,12 +67,12 @@ export class CognitionController {
     description: '잘못된 요청입니다.',
   })
   async generateQuiz(
-    @Param('sessionId') sessionId: string,
+    @Param('attemptId') attemptId: string,
     @Body() generateQuizDto: GenerateQuizDto,
   ): Promise<QuizResponseDto> {
     return this.cognitionService.generateQuiz(
       generateQuizDto.childId,
-      generateQuizDto.attemptId,
+      attemptId,
     );
   }
 
@@ -107,15 +107,20 @@ export class CognitionController {
     );
   }
 
-  @Get('sessions/:sessionId/result')
+  @Get('attempts/:attemptId/result/:childId')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: '세션 결과 조회',
     description: '감정 인식 훈련 세션의 결과를 조회합니다.',
   })
   @ApiParam({
-    name: 'sessionId',
-    description: '세션 ID',
+    name: 'attemptId',
+    description: '시도 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiParam({
+    name: 'childId',
+    description: '아동 ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @ApiResponse({
@@ -132,12 +137,9 @@ export class CognitionController {
     description: '세션을 찾을 수 없습니다.',
   })
   async getSessionResult(
-    @Param('sessionId') sessionId: string,
-    @Body() getResultDto: GetResultDto,
+    @Param('attemptId') attemptId: string,
+    @Param('childId') childId: string,
   ): Promise<SessionResultResponseDto> {
-    return this.cognitionService.getSessionResult(
-      getResultDto.childId,
-      sessionId,
-    );
+    return this.cognitionService.getSessionResult(childId, attemptId);
   }
 }

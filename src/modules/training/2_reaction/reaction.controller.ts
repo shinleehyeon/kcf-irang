@@ -1,10 +1,33 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { ReactionService } from './reaction.service';
 import { Create2ReactionDto } from './dto/create-2_reaction.dto';
 import { Update2ReactionDto } from './dto/update-2_reaction.dto';
 
 @Controller('training/reaction')
 export class ReactionController {
+  /*
+    required functions;
+    
+    # scenario functions
+    - create scenarios
+    - get scenarios
+    - delete scenarios
+    - link voiceUrl to scenario
+    - get voiceUrl from scenario
+
+    # session functions
+    - start session
+    - end session
+    - put session
+  */
   constructor(private readonly reactionService: ReactionService) {}
 
   @Post()
@@ -23,7 +46,10 @@ export class ReactionController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() update2ReactionDto: Update2ReactionDto) {
+  update(
+    @Param('id') id: string,
+    @Body() update2ReactionDto: Update2ReactionDto,
+  ) {
     return this.reactionService.update(+id, update2ReactionDto);
   }
 

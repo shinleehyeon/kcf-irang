@@ -9,7 +9,7 @@ import {
   HasMany,
 } from 'sequelize-typescript';
 import { EmotionQuiz } from './quiz.entity';
-import { TrainingSession } from '../training.entity';
+import { Child } from '../../users/child.entity';
 
 @Table({
   tableName: 'emotion_quiz_attempt',
@@ -23,15 +23,15 @@ export class EmotionQuizAttempt extends Model {
   })
   uuid: string;
 
-  @ForeignKey(() => TrainingSession)
+  @ForeignKey(() => Child)
   @Column({
     type: DataType.UUID,
     allowNull: false,
   })
-  trainingSessionId: string;
+  childId: string;
 
-  @BelongsTo(() => TrainingSession)
-  trainingSession: TrainingSession;
+  @BelongsTo(() => Child)
+  child: Child;
 
   @Column({
     type: DataType.INTEGER,
@@ -60,6 +60,18 @@ export class EmotionQuizAttempt extends Model {
     defaultValue: 0,
   })
   averageTimeSeconds: number;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: false,
+  })
+  startTime: Date;
+
+  @Column({
+    type: DataType.DATE,
+    allowNull: true,
+  })
+  endTime: Date | null;
 
   @Column({
     type: DataType.DATE,
