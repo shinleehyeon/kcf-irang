@@ -119,6 +119,12 @@ export class CognitionService {
       answerResult.isCorrect,
     );
 
+    const averageTime =
+      (attempt.averageTimeSeconds * attempt.totalQuestions +
+        quiz.timeTakenSeconds) /
+      (attempt.totalQuestions + 1);
+    await attempt.update({ averageTimeSeconds: averageTime });
+
     return {
       isCorrect: answerResult.isCorrect,
       selectedOption: answerResult.selectedOption,
@@ -321,6 +327,8 @@ export class CognitionService {
     }
 
     await attempt.increment('correctAnswers');
+    await attempt.increment('totalScore');
+
     await attempt.reload();
 
     if (attempt.correctAnswers < 10) {

@@ -68,7 +68,7 @@ export class EmotionQuiz extends Model {
   isCorrect: boolean;
 
   @Column({
-    type: DataType.INTEGER,
+    type: DataType.FLOAT,
     allowNull: true,
   })
   timeTakenSeconds: number;

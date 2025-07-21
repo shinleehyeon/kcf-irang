@@ -55,7 +55,7 @@ export class EmotionQuizAttempt extends Model {
   correctAnswers: number;
 
   @Column({
-    type: DataType.INTEGER,
+    type: DataType.FLOAT,
     allowNull: false,
     defaultValue: 0,
   })
