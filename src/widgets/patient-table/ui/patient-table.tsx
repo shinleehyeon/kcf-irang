@@ -51,6 +51,10 @@ export function PatientTable() {
   };
 
   const handleDelete = (patientId: number) => {
+    if (!confirm('정말로 삭제하시겠습니까?')) {
+      return;
+    }
+
     const deletedPatient = patients.find((p) => p.id === patientId);
     const newPatients = patients.filter((p) => p.id !== patientId);
 
