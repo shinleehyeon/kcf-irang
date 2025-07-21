@@ -3,6 +3,14 @@ import { IsNumber, Min, Max, IsString, IsUUID } from 'class-validator';
 
 export class SubmitAnswerDto {
   @ApiProperty({
+    description: '퀴즈 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
+  @IsUUID()
+  quizId: string;
+
+  @ApiProperty({
     description: '아동 ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })

@@ -1,23 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsUUID } from 'class-validator';
-
-export class CreateSessionDto {
-  @ApiProperty({
-    description: '아동 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @IsString()
-  @IsUUID()
-  childId: string;
-}
 
 export class SessionStartResponseDto {
-  @ApiProperty({
-    description: '세션 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  sessionId: string;
-
   @ApiProperty({
     description: '시도 ID',
     example: '123e4567-e89b-12d3-a456-426614174001',

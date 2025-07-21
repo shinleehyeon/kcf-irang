@@ -1,6 +1,24 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsUUID } from 'class-validator';
 
+export class GetResultRequestDto {
+  @ApiProperty({
+    description: '아동 UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
+  @IsUUID()
+  childUuid: string;
+
+  @ApiProperty({
+    description: '시도 UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
+  @IsUUID()
+  attemptUuid: string;
+}
+
 export class GetResultDto {
   @ApiProperty({
     description: '아동 ID',

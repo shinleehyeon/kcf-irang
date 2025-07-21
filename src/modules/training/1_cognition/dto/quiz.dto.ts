@@ -1,14 +1,12 @@
+import { SentimentType } from 'src/shared/enums/sentiments.enum';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsUUID } from 'class-validator';
 
-export class GenerateQuizDto {
-  @ApiProperty({
-    description: '아동 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @IsString()
-  @IsUUID()
-  childId: string;
+export class CogQuizGenerateRespDto {
+  status: string;
+  code: number;
+  message: string;
+  imageUrl: string;
+  label: SentimentType;
 }
 
 export class QuizResponseDto {

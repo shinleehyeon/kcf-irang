@@ -10,7 +10,7 @@ import { EmotionQuizAttempt } from 'src/shared/entities/training/1_cognition/att
 import { EmotionQuiz } from 'src/shared/entities/training/1_cognition/quiz.entity';
 import { Child } from 'src/shared/entities/users/child.entity';
 import { HttpService } from '@nestjs/axios';
-import { CogQuizGenerateRespDto } from './dto/external-api.dto';
+import { CogQuizGenerateRespDto } from './dto/quiz.dto';
 import { firstValueFrom } from 'rxjs';
 import { Sentiment } from 'src/shared/enums/sentiments.enum';
 
@@ -27,8 +27,8 @@ export class CognitionService {
     private readonly httpService: HttpService,
   ) {}
 
-  async createSession(childId: string) {
-    const child = await this.findChildByUuid(childId);
+  async createSession(childUuid: string) {
+    const child = await this.findChildByUuid(childUuid);
     await this.cleanupOrphanedAttempt(child.uuid);
 
     const attempt = await this.emotionQuizAttemptModel.create({
@@ -37,20 +37,19 @@ export class CognitionService {
     });
 
     return {
-      sessionId: attempt.uuid,
       attemptId: attempt.uuid,
       message: 'Session started successfully',
       startTime: attempt.createdAt,
     };
   }
 
-  async generateQuiz(childId: string, attemptId: string) {
-    await this.findChildByUuid(childId);
-    const attempt = await this.findAttemptByUuid(attemptId);
+  async generateQuiz(childUuid: string, attemptUuid: string) {
+    await this.findChildByUuid(childUuid);
+    const attempt = await this.findAttemptByUuid(attemptUuid);
 
     // 이미 종료된 attempt인지 확인
     if (attempt.endTime) {
-      throw new BadRequestException('Session already ended');
+      throw new BadRequestException('Attempt already ended');
     }
 
     const quizData = await this.fetchQuizFromExternalAPI();
