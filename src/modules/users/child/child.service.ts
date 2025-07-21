@@ -336,6 +336,29 @@ export class ChildService {
     return { message: 'success' };
   }
 
+  async editChild(uuid: string, updateChildDto: UpdateChildDto) {
+    const child = await this.childModel.findOne({
+      where: { uuid },
+    });
+    if (!child) {
+      throw new BadRequestException('Child not found');
+    }
+
+    if (uuid !== child.uuid) {
+      throw new BadRequestException('Child UUID is not the same');
+    }
+
+    if (updateChildDto.birth) {
+      const birthDate = new Date(updateChildDto.birth);
+      if (birthDate > new Date()) {
+        throw new BadRequestException('Birth date cannot be in the future');
+      }
+    }
+
+    await child.update(updateChildDto);
+    return child;
+  }
+
   async deleteChild(uuid: string) {
     await this.childModel.destroy({
       where: { uuid },

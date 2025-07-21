@@ -22,7 +22,7 @@ export class CreateChildDto {
   @IsNotEmpty()
   @ApiProperty({
     description: 'Name',
-    example: 'John Doe',
+    example: 'Byeolki Park',
   })
   name: string;
 
@@ -33,6 +33,22 @@ export class CreateChildDto {
     example: '2020-01-01',
   })
   birth: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({
+    description: 'Address',
+    example: '서울 용산구 원효로97길 4',
+  })
+  address: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({
+    description: 'Diagnosis',
+    example: 'Autism',
+  })
+  diagnosis: string;
 
   @IsString()
   @IsNotEmpty()

@@ -57,6 +57,18 @@ export class Child extends Model {
   birth: Date;
 
   @Column({
+    type: DataType.STRING,
+    allowNull: true,
+  })
+  address: string;
+
+  @Column({
+    type: DataType.STRING,
+    allowNull: true,
+  })
+  diagnosis: string;
+
+  @Column({
     type: DataType.ENUM('male', 'female', 'other'),
     allowNull: false,
   })

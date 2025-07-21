@@ -7,6 +7,7 @@ import {
   Delete,
   UseGuards,
   Req,
+  Put,
 } from '@nestjs/common';
 import { CreateChildDto } from '../dto/child/create-child.dto';
 import { UpdateChildDto } from '../dto/child/update-child.dto';
@@ -23,9 +24,7 @@ import { Request } from 'express';
 @Controller('users')
 @UseGuards(ManagerGuard)
 export class ChildController {
-  constructor(
-    private readonly childService: ChildService,
-  ) {}
+  constructor(private readonly childService: ChildService) {}
 
   @ApiOperation({ summary: 'Create Child' })
   @ApiBody({ type: CreateChildDto })
@@ -161,6 +160,19 @@ export class ChildController {
     @Param('newParentUuid') newParentUuid: string,
   ) {
     return this.childService.changeParent(childUuid, newParentUuid);
+  }
+
+  // child edit
+  @ApiOperation({ summary: 'Edit Child' })
+  @ApiParam({ name: 'uuid', type: String, required: true })
+  @ApiBody({ type: UpdateChildDto })
+  @ApiResponse({ status: 200, type: ChildResponseDto })
+  @Put('child/edit/:uuid')
+  async editChild(
+    @Param('uuid') uuid: string,
+    @Body() updateChildDto: UpdateChildDto,
+  ) {
+    return this.childService.editChild(uuid, updateChildDto);
   }
 
   @ApiOperation({ summary: 'Delete Child' })
