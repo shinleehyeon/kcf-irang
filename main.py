@@ -18,7 +18,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(cognition_router)
+# app.include_router(cognition_router)
 app.include_router(reaction_router)
 # app.include_router(expression_routers)
 
