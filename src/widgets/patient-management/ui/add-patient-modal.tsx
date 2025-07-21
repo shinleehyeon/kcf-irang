@@ -95,14 +95,14 @@ export function AddPatientModal({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700">
-                환아명 <span className="text-red-500">*</span>
+                환아 ID <span className="text-red-500">*</span>
               </label>
               <Input
                 value={formData.name}
                 onChange={(e) =>
                   setFormData({ ...formData, name: e.target.value })
                 }
-                placeholder="환아명을 입력하세요"
+                placeholder="환아 ID를 입력하세요"
                 required
               />
             </div>
@@ -124,14 +124,14 @@ export function AddPatientModal({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700">
-                연락처 <span className="text-red-500">*</span>
+                환아 이름 <span className="text-red-500">*</span>
               </label>
               <Input
                 value={formData.phone}
                 onChange={(e) =>
                   setFormData({ ...formData, phone: e.target.value })
                 }
-                placeholder="연락처를 입력하세요"
+                placeholder="환아 이름을 입력하세요"
                 required
               />
             </div>
