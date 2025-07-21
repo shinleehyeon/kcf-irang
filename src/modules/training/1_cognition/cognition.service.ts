@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { Op } from 'sequelize';
@@ -9,13 +10,15 @@ import { InjectModel } from '@nestjs/sequelize';
 import { EmotionQuizAttempt } from 'src/shared/entities/training/1_cognition/attempt.entity';
 import { EmotionQuiz } from 'src/shared/entities/training/1_cognition/quiz.entity';
 import { Child } from 'src/shared/entities/users/child.entity';
-import { HttpService } from '@nestjs/axios';
-import { CogQuizGenerateRespDto } from './dto/quiz.dto';
-import { firstValueFrom } from 'rxjs';
 import { Sentiment } from 'src/shared/enums/sentiments.enum';
+import * as AWS from 'aws-sdk';
 
 @Injectable()
 export class CognitionService {
+  private readonly s3Client: AWS.S3;
+  private readonly bucketName: string;
+  private readonly emotionFolders: string[];
+
   constructor(
     private readonly configService: ConfigService,
     @InjectModel(EmotionQuiz)
@@ -24,8 +27,27 @@ export class CognitionService {
     private readonly emotionQuizAttemptModel: typeof EmotionQuizAttempt,
     @InjectModel(Child)
     private readonly childModel: typeof Child,
-    private readonly httpService: HttpService,
-  ) {}
+  ) {
+    this.s3Client = new AWS.S3({
+      region: 'ap-northeast-2',
+      accessKeyId: this.configService.get<string>('AWS_S3_ACCESS_KEY'),
+      secretAccessKey: this.configService.get<string>(
+        'AWS_S3_SECRET_ACCESS_KEY',
+      ),
+    });
+
+    this.bucketName = this.configService.get<string>('AWS_DS_BUCKET')!;
+    this.emotionFolders = [
+      'anger/',
+      'contempt/',
+      'disgust/',
+      'fear/',
+      'happy/',
+      // 'neutral/',
+      'sad/',
+      'surprise/',
+    ];
+  }
 
   async createSession(childUuid: string) {
     const child = await this.findChildByUuid(childUuid);
@@ -43,8 +65,7 @@ export class CognitionService {
     };
   }
 
-  async generateQuiz(childUuid: string, attemptUuid: string) {
-    await this.findChildByUuid(childUuid);
+  async generateQuiz(attemptUuid: string) {
     const attempt = await this.findAttemptByUuid(attemptUuid);
 
     // 이미 종료된 attempt인지 확인
@@ -52,7 +73,7 @@ export class CognitionService {
       throw new BadRequestException('Attempt already ended');
     }
 
-    const quizData = await this.fetchQuizFromExternalAPI();
+    const quizData = await this.getRandomImageFromS3();
     const options = this.generateQuizOptions(quizData.label);
 
     const quiz = await this.emotionQuizModel.create({
@@ -60,7 +81,9 @@ export class CognitionService {
       quizImageUrl: quizData.imageUrl,
       title: '주어진 얼굴을 보고 감정을 맞춰보세요!',
       options: options,
-      correctIndex: options.indexOf(Sentiment[quizData.label]),
+      correctIndex: options.indexOf(
+        Sentiment[`${quizData.label}`.toUpperCase()],
+      ),
       loadedAt: new Date(),
     });
 
@@ -193,15 +216,47 @@ export class CognitionService {
     });
   }
 
-  private async fetchQuizFromExternalAPI(): Promise<CogQuizGenerateRespDto> {
-    const { data: response } = await firstValueFrom(
-      this.httpService.get<CogQuizGenerateRespDto>('/cognition/random-card'),
-    );
-    return response;
+  private async getRandomImageFromS3() {
+    const emotionFolder =
+      this.emotionFolders[
+        Math.floor(Math.random() * this.emotionFolders.length)
+      ];
+
+    const params = {
+      Bucket: this.bucketName,
+      Prefix: emotionFolder,
+    };
+
+    const response = await this.s3Client.listObjectsV2(params).promise();
+
+    const pngFiles = (response.Contents || [])
+      .filter(
+        (obj) =>
+          obj.Key &&
+          (obj.Key.endsWith('.png') ||
+            obj.Key.endsWith('.jpg') ||
+            obj.Key.endsWith('.jpeg')),
+      )
+      .map((obj) => obj.Key!);
+
+    if (pngFiles.length === 0) {
+      throw new InternalServerErrorException(
+        `No image files found in folder ${emotionFolder}`,
+      );
+    }
+
+    const randomFile = pngFiles[Math.floor(Math.random() * pngFiles.length)];
+    const imageUrl = `${this.configService.get<string>('AWS_S3_DSCF_URL')}/${randomFile}`;
+    const label = emotionFolder.replace('/', '');
+
+    return {
+      imageUrl,
+      label,
+    };
   }
 
   private generateQuizOptions(correctLabel: string): string[] {
-    const correctAnswer = Sentiment[correctLabel];
+    const correctAnswer = Sentiment[`${correctLabel}`.toUpperCase()];
     const allSentiments = Object.values(Sentiment);
     const availableSentiments = allSentiments.filter(
       (sentiment) => sentiment !== correctAnswer,

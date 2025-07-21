@@ -1,11 +1,12 @@
 export enum Sentiment {
+  ANGER = 'anger',
+  CONTEMPT = 'contempt',
+  DISGUST = 'disgust',
+  FEAR = 'fear',
   HAPPY = 'happy',
   SAD = 'sad',
-  ANGRY = 'angry',
   SURPRISED = 'surprised',
-  DISGUSTED = 'disgusted',
-  FEARFUL = 'fearful',
-  NEUTRAL = 'neutral',
+  // NEUTRAL = 'neutral',
 }
 
 export type SentimentType = Sentiment;

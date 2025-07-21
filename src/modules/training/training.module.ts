@@ -7,7 +7,6 @@ import { ReactionSession } from 'src/shared/entities/training/2_reaction/session
 import { Expression } from 'src/shared/entities/training/3_expression/expression.entity';
 import { ExpressionSession } from 'src/shared/entities/training/3_expression/session.entity';
 import { Child } from 'src/shared/entities/users/child.entity';
-import { HttpModule } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { CognitionController } from './1_cognition/cognition.controller';
 import { ReactionController } from './2_reaction/reaction.controller';
@@ -33,14 +32,6 @@ import { ExpressionService } from './3_expression/expression.service';
       ExpressionSession,
       Child,
     ]),
-    HttpModule.registerAsync({
-      useFactory: (configService: ConfigService) => ({
-        baseURL: configService.get('AI_ENDPOINT'),
-        timeout: 5000,
-        maxRedirects: 5,
-      }),
-      inject: [ConfigService],
-    }),
   ],
   controllers: [CognitionController, ReactionController, ExpressionController],
 })

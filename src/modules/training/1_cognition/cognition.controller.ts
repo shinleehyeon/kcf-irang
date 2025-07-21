@@ -31,25 +31,19 @@ export class CognitionController {
     return this.cognitionService.createSession(childUuid);
   }
 
-  @Post('attempts/quizzes/:attemptUuid/:childUuid')
+  @Post('attempts/quizzes/:attemptUuid')
   @ApiOperation({ summary: '새로운 퀴즈 생성' })
   @ApiParam({
     name: 'attemptUuid',
     description: '시도 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
-  @ApiParam({
-    name: 'childUuid',
-    description: '아동 UUID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
   @ApiOkResponse({ type: QuizResponseDto })
   @ApiResponse({ status: 400, description: '잘못된 요청입니다.' })
   async generateQuiz(
     @Param('attemptUuid') attemptUuid: string,
-    @Param('childUuid') childUuid: string,
   ): Promise<QuizResponseDto> {
-    return this.cognitionService.generateQuiz(childUuid, attemptUuid);
+    return this.cognitionService.generateQuiz(attemptUuid);
   }
 
   @Post('quizzes/answers')
