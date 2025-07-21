@@ -30,12 +30,11 @@ RUN useradd --create-home --shell /bin/bash app && \
 USER app
 
 # 환경변수 설정
-ENV PYTHONPATH=/app \
-    PYTHONUNBUFFERED=1 \
+ENV PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH"
 
 # FastAPI 서버가 사용할 포트 노출
 EXPOSE 8000
 
-# FastAPI 서버 실행
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# FastAPI 서버 실행 (디버깅 모드)
+CMD ["sh", "-c", "echo 'Starting server...' && ls -la /app && python -c 'import main; print(\"App imported successfully\")' && uvicorn main:app --host 0.0.0.0 --port 8000 --log-level debug"]
