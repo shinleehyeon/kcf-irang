@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SignInDto } from './dto/sign-in.dto';
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { Response } from 'express';
+import { Request, Response } from 'express';
 
 @Controller('auth')
 export class AuthController {
@@ -21,9 +21,15 @@ export class AuthController {
     @Body() signInDto: SignInDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const { id, role } = await this.authService.signIn(signInDto);
+    const { id, name, role } = await this.authService.signIn(signInDto);
 
     res.cookie('id', id, {
+      httpOnly: true,
+      secure: true,
+      maxAge: 1000 * 60 * 60 * 24 * 30,
+    });
+
+    res.cookie('name', name, {
       httpOnly: true,
       secure: true,
       maxAge: 1000 * 60 * 60 * 24 * 30,
@@ -35,7 +41,7 @@ export class AuthController {
       maxAge: 1000 * 60 * 60 * 24 * 30,
     });
 
-    return { id, role };
+    return { id, name, role };
   }
 
   @Get('/logout')
@@ -51,5 +57,16 @@ export class AuthController {
     res.clearCookie('id');
     res.clearCookie('role');
     return { message: 'Logout successfully' };
+  }
+
+  @Get('/me')
+  @ApiOperation({ summary: 'Get user info' })
+  @ApiResponse({ status: 200, description: 'Get user info successfully' })
+  async getUserInfo(@Req() req: Request) {
+    const id = req.cookies.id;
+    const name = req.cookies.name;
+    const role = req.cookies.role;
+
+    return { id, name, role };
   }
 }

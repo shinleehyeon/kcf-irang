@@ -12,13 +12,17 @@ export class AuthService {
 
   async signIn(signInDto: SignInDto) {
     const { id, mode } = signInDto;
-    let role: 'child' | 'parents' | 'doctor', user: any;
+    let role: 'child' | 'parents' | 'doctor';
+    let name: string;
+    let user: any;
 
     if (mode === 'child') {
       user = await this.childService.findChildById(id, id, 'child', true);
+      name = user.name;
       role = 'child';
     } else if (mode === 'manager') {
       user = await this.managerService.findManagerById(id);
+      name = user.name;
       role = user.role;
     } else {
       throw new UnauthorizedException('Invalid credentials');
@@ -28,6 +32,6 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    return { id, role };
+    return { id, name, role };
   }
 }
