@@ -36,7 +36,7 @@ import {
   EndSessionResponseDto,
   PutReactionSessionDataDto,
   PutSessionDataResponseDto,
-  GetSessionDetailResponseDto,
+  GetReactionSessionDetailResponseDto,
 } from './dto/session.dto';
 import {
   DeleteScenarioResponseDto,
@@ -225,14 +225,14 @@ export class ReactionController {
     description: '세션 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
-  @ApiOkResponse({ type: GetSessionDetailResponseDto })
+  @ApiOkResponse({ type: GetReactionSessionDetailResponseDto })
   @ApiResponse({
     status: 400,
     description: '잘못된 요청입니다.',
   })
   async getSessionDetail(
     @Param('sessionId') sessionId: string,
-  ): Promise<GetSessionDetailResponseDto> {
+  ): Promise<GetReactionSessionDetailResponseDto> {
     return this.reactionService.getSessionDetail(sessionId);
   }
 }

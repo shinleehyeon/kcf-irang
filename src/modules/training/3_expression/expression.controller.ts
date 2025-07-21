@@ -36,7 +36,7 @@ import {
   EndSessionResponseDto,
   PutSessionDataDto,
   PutSessionDataResponseDto,
-  GetSessionDetailResponseDto,
+  GetExpressionSessionDetailResponseDto,
 } from './dto/session.dto';
 import {
   DeleteExpressionResponseDto,
@@ -225,14 +225,14 @@ export class ExpressionController {
     description: '세션 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
-  @ApiOkResponse({ type: GetSessionDetailResponseDto })
+  @ApiOkResponse({ type: GetExpressionSessionDetailResponseDto })
   @ApiResponse({
     status: 400,
     description: '잘못된 요청입니다.',
   })
   async getSessionDetail(
     @Param('sessionId') sessionId: string,
-  ): Promise<GetSessionDetailResponseDto> {
+  ): Promise<GetExpressionSessionDetailResponseDto> {
     return this.expressionService.getSessionDetail(sessionId);
   }
 }
