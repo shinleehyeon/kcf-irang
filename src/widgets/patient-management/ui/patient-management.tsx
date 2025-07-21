@@ -45,7 +45,7 @@ function getStepColor(step: Patient['currentStep']) {
 
 function PatientCard({ patient, onEdit }: PatientCardProps) {
   return (
-    <Card className="transition-all duration-200 hover:shadow-lg hover:scale-[1.01] cursor-pointer relative group">
+    <Card className="transition-all duration-200 cursor-pointer relative group">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
@@ -200,7 +200,7 @@ export function PatientManagement() {
               variant={viewMode === 'table' ? 'default' : 'ghost'}
               size="sm"
               onClick={() => setViewMode('table')}
-              className="h-8 px-2 translate-all duration-200 hover:scale-105"
+              className="h-8 px-2 translate-all duration-200 "
             >
               <Table className="h-4 w-4" />
             </Button>
@@ -208,7 +208,7 @@ export function PatientManagement() {
               variant={viewMode === 'card' ? 'default' : 'ghost'}
               size="sm"
               onClick={() => setViewMode('card')}
-              className="h-8 px-2 transition-all duration-200 hover:scale-105"
+              className="h-8 px-2 transition-all duration-200"
             >
               <Grid3X3 className="h-4 w-4" />
             </Button>
