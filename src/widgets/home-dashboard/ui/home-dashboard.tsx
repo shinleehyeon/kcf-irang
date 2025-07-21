@@ -3,12 +3,14 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, Plus } from 'lucide-react';
-import { MemberGrid } from '@/widgets/member-grid';
+import { MemberGrid, type Member } from '@/widgets/member-grid';
 import { AddPatientModal } from '@/widgets/patient-management';
 import { useState } from 'react';
+import { memberData } from '@/widgets/member-grid/model/member-data';
 
 export function HomeDashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [members, setMembers] = useState<Member[]>(memberData);
 
   const handleAddPatient = () => {
     setIsModalOpen(true);
@@ -16,6 +18,19 @@ export function HomeDashboard() {
 
   const handleModalClose = () => {
     setIsModalOpen(false);
+  };
+
+  const calculateAge = (birthDate: string): string => {
+    const today = new Date();
+    const birth = new Date(birthDate);
+    let age = today.getFullYear() - birth.getFullYear();
+    const monthDiff = today.getMonth() - birth.getMonth();
+
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+
+    return `${age}세`;
   };
 
   const handlePatientAdd = (newPatient: {
@@ -26,6 +41,16 @@ export function HomeDashboard() {
     birthDate: string;
     diagnosis: string;
   }) => {
+    const newMember: Member = {
+      id: Date.now(), // 간단한 ID 생성
+      name: newPatient.name,
+      status: '활성',
+      statusColor: 'bg-green-500',
+      age: calculateAge(newPatient.birthDate),
+      lastSeen: '방금 전',
+    };
+
+    setMembers([...members, newMember]);
     console.log('새 환아 등록:', newPatient);
     alert('환아가 성공적으로 등록되었습니다!');
   };
@@ -36,7 +61,7 @@ export function HomeDashboard() {
         <div className="flex flex-col gap-4">
           <div className="flex items-baseline gap-1">
             <h1 className="text-3xl font-bold">환아</h1>
-            <span className="text-xl text-muted-foreground ml-2">5명</span>
+            <span className="text-xl text-muted-foreground ml-2">{members.length}명</span>
           </div>
           <div className="relative max-w-md">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -57,7 +82,7 @@ export function HomeDashboard() {
             <span className="w-20 text-center">ASD 아동</span>
           </div>
 
-          <MemberGrid />
+          <MemberGrid members={members} />
         </div>
       </div>
 

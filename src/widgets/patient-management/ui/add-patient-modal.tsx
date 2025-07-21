@@ -1,8 +1,10 @@
 'use client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { X, ChevronDownIcon } from 'lucide-react';
 
 interface PatientFormData {
   name: string;
@@ -32,6 +34,8 @@ export function AddPatientModal({
     birthDate: '',
     diagnosis: '',
   });
+  const [birthDate, setBirthDate] = useState<Date>();
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
 
   if (!isOpen) return null;
 
@@ -56,6 +60,7 @@ export function AddPatientModal({
       birthDate: '',
       diagnosis: '',
     });
+    setBirthDate(undefined);
     onClose();
   };
 
@@ -122,14 +127,35 @@ export function AddPatientModal({
               <label className="text-sm font-medium text-gray-700">
                 생년월일 <span className="text-red-500">*</span>
               </label>
-              <Input
-                type="date"
-                value={formData.birthDate}
-                onChange={(e) =>
-                  setFormData({ ...formData, birthDate: e.target.value })
-                }
-                required
-              />
+              <Popover open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="w-full justify-between font-normal"
+                  >
+                    {birthDate ? birthDate.toLocaleDateString() : "날짜를 선택하세요"}
+                    <ChevronDownIcon className="h-4 w-4" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={birthDate}
+                    captionLayout="dropdown"
+                    onSelect={(date) => {
+                      setBirthDate(date);
+                      if (date) {
+                        const formattedDate = date.toISOString().split('T')[0];
+                        setFormData({ ...formData, birthDate: formattedDate });
+                      }
+                      setIsDatePickerOpen(false);
+                    }}
+                    disabled={(date) =>
+                      date > new Date() || date < new Date("1900-01-01")
+                    }
+                  />
+                </PopoverContent>
+              </Popover>
             </div>
           </div>
 
@@ -165,7 +191,7 @@ export function AddPatientModal({
             <Button type="button" variant="outline" onClick={handleClose}>
               취소
             </Button>
-            <Button type="submit" className="bg-blue-600 hover:bg-blue-700">
+            <Button type="submit" className="bg-black hover:bg-black">
               등록
             </Button>
           </div>

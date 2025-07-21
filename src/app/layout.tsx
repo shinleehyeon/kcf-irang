@@ -7,6 +7,10 @@ const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: '마음이랑 대시보드',
+  description: '자폐스펙트럼장애 아동을 위한 감정 인식 훈련 대시보드',
+  icons: {
+    icon: '/favicon.ico',
+  },
 };
 
 export default function RootLayout({

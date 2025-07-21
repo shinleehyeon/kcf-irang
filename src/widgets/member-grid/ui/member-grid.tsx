@@ -1,10 +1,14 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { User, Clock } from 'lucide-react';
-import { memberData, type Member } from '../model/member-data';
+import { type Member } from '../model/member-data';
 
 interface MemberCardProps {
   member: Member;
+}
+
+interface MemberGridProps {
+  members: Member[];
 }
 
 function MemberCard({ member }: MemberCardProps) {
@@ -49,10 +53,10 @@ function MemberCard({ member }: MemberCardProps) {
   );
 }
 
-export function MemberGrid() {
+export function MemberGrid({ members }: MemberGridProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      {memberData.map((member) => (
+      {members.map((member) => (
         <MemberCard key={member.id} member={member} />
       ))}
     </div>
