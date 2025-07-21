@@ -8,6 +8,7 @@ import { Expression } from 'src/shared/entities/training/3_expression/expression
 import { ConfigService } from '@nestjs/config';
 import { ExpressionSession } from 'src/shared/entities/training/3_expression/session.entity';
 import { Child } from 'src/shared/entities/users/child.entity';
+import { UpdateExpressionDto } from './dto/expression.dto';
 
 @Injectable()
 export class ExpressionService {
@@ -193,6 +194,21 @@ export class ExpressionService {
     };
   }
 
+  async updateExpression(
+    expressionId: string,
+    updateExpressionDto: UpdateExpressionDto,
+  ) {
+    await this.findExpressionByUuid(expressionId);
+
+    await this.expressionModel.update(updateExpressionDto, {
+      where: { uuid: expressionId },
+    });
+
+    return {
+      message: 'Expression updated successfully',
+    };
+  }
+
   async putSessionData(
     childId: string,
     sessionId: string,
@@ -235,6 +251,96 @@ export class ExpressionService {
     return {
       sessionId: session.uuid,
       message: 'Session data updated successfully',
+    };
+  }
+
+  async getExpressionDetail(childId: string, expressionId: string) {
+    await this.findChildByUuid(childId);
+
+    const expression = await this.expressionModel.findOne({
+      where: { uuid: expressionId },
+      include: [
+        {
+          model: ExpressionSession,
+          where: { childId },
+          attributes: ['uuid'],
+        },
+      ],
+    });
+
+    if (!expression) {
+      throw new BadRequestException('Expression not found for this child');
+    }
+
+    return {
+      expressionId: expression.uuid,
+      targetSentiment: expression.targetSentiment,
+      expressionAccuracyScore: expression.expressionAccuracyScore,
+      timeTakenSeconds: expression.timeTakenSeconds,
+      childVideoURL: expression.childVideoURL,
+      accuracyScore: expression.accuracyScore,
+      responseLength: expression.responseLength,
+      startedAt: expression.startedAt,
+      completedAt: expression.completedAt,
+      createdAt: expression.createdAt,
+      updatedAt: expression.updatedAt,
+      sessionId: expression.expressionSession.uuid,
+    };
+  }
+
+  async getSessionDetail(sessionId: string) {
+    const session = await this.expressionSessionModel.findOne({
+      where: { uuid: sessionId },
+      include: [
+        {
+          model: Expression,
+          attributes: [
+            'uuid',
+            'targetSentiment',
+            'expressionAccuracyScore',
+            'timeTakenSeconds',
+            'childVideoURL',
+            'accuracyScore',
+            'responseLength',
+            'startedAt',
+            'completedAt',
+            'createdAt',
+          ],
+          order: [['createdAt', 'DESC']],
+        },
+      ],
+    });
+
+    if (!session) {
+      throw new BadRequestException('Session not found for this child');
+    }
+
+    return {
+      sessionId: session.uuid,
+      childId: session.childId,
+      totalAttempts: session.totalAttempts,
+      averageAccuracyScore: session.averageAccuracyScore,
+      responseLengthMin: session.responseLengthMin,
+      responseLengthMax: session.responseLengthMax,
+      responseLengthMean: session.responseLengthMean,
+      responseLengthMedian: session.responseLengthMedian,
+      startTime: session.startTime,
+      endTime: session.endTime,
+      duration: session.duration,
+      createdAt: session.createdAt,
+      updatedAt: session.updatedAt,
+      expressions: session.expressions.map((expression) => ({
+        expressionId: expression.uuid,
+        targetSentiment: expression.targetSentiment,
+        expressionAccuracyScore: expression.expressionAccuracyScore,
+        timeTakenSeconds: expression.timeTakenSeconds,
+        childVideoURL: expression.childVideoURL,
+        accuracyScore: expression.accuracyScore,
+        responseLength: expression.responseLength,
+        startedAt: expression.startedAt,
+        completedAt: expression.completedAt,
+        createdAt: expression.createdAt,
+      })),
     };
   }
 

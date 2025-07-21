@@ -25,6 +25,9 @@ import {
   DeleteScenarioDto,
   LinkVoiceUrlDto,
   GetVoiceUrlResponseDto,
+  GetScenarioDetailResponseDto,
+  UpdateScenarioAccuracyDto,
+  UpdateScenarioAccuracyResponseDto,
 } from './dto/scenario.dto';
 import {
   StartReactionSessionDto,
@@ -33,6 +36,7 @@ import {
   EndSessionResponseDto,
   PutReactionSessionDataDto,
   PutSessionDataResponseDto,
+  GetSessionDetailResponseDto,
 } from './dto/session.dto';
 import {
   DeleteScenarioResponseDto,
@@ -76,6 +80,30 @@ export class ReactionController {
     @Param('childUuid') childUuid: string,
   ): Promise<GetScenariosResponseDto> {
     return this.reactionService.getScenarios(childUuid);
+  }
+
+  @Get('scenarios/:childUuid/:scenarioId')
+  @ApiOperation({ summary: '반응 훈련 시나리오 상세 조회' })
+  @ApiParam({
+    name: 'childUuid',
+    description: '아동 UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiParam({
+    name: 'scenarioId',
+    description: '시나리오 UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiOkResponse({ type: GetScenarioDetailResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: '잘못된 요청입니다.',
+  })
+  async getScenarioDetail(
+    @Param('childUuid') childUuid: string,
+    @Param('scenarioId') scenarioId: string,
+  ): Promise<GetScenarioDetailResponseDto> {
+    return this.reactionService.getScenarioDetail(childUuid, scenarioId);
   }
 
   @Delete('scenarios')
@@ -166,6 +194,23 @@ export class ReactionController {
     );
   }
 
+  @Put('scenarios/accuracy')
+  @ApiOperation({ summary: '반응 훈련 시나리오 정확도 업데이트' })
+  @ApiBody({ type: UpdateScenarioAccuracyDto })
+  @ApiOkResponse({ type: UpdateScenarioAccuracyResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: '잘못된 요청입니다.',
+  })
+  async updateScenarioAccuracy(
+    @Body() updateScenarioAccuracyDto: UpdateScenarioAccuracyDto,
+  ): Promise<UpdateScenarioAccuracyResponseDto> {
+    return this.reactionService.updateScenarioAccuracy(
+      updateScenarioAccuracyDto.scenarioUuid,
+      updateScenarioAccuracyDto.accuracy,
+    );
+  }
+
   @Put('sessions/data')
   @ApiOperation({ summary: '반응 훈련 세션 데이터 업데이트' })
   @ApiBody({ type: PutReactionSessionDataDto })
@@ -183,5 +228,23 @@ export class ReactionController {
       sessionUuid,
       sessionData,
     );
+  }
+
+  @Get('sessions/:sessionId')
+  @ApiOperation({ summary: '반응 훈련 세션 상세 조회' })
+  @ApiParam({
+    name: 'sessionId',
+    description: '세션 UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiOkResponse({ type: GetSessionDetailResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: '잘못된 요청입니다.',
+  })
+  async getSessionDetail(
+    @Param('sessionId') sessionId: string,
+  ): Promise<GetSessionDetailResponseDto> {
+    return this.reactionService.getSessionDetail(sessionId);
   }
 }

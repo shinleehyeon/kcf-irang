@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Delete,
+  Put,
+} from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -17,6 +25,9 @@ import {
   DeleteExpressionDto,
   LinkVideoUrlDto,
   GetVideoUrlResponseDto,
+  GetExpressionDetailResponseDto,
+  UpdateExpressionDto,
+  UpdateExpressionResponseDto,
 } from './dto/expression.dto';
 import {
   StartSessionDto,
@@ -25,6 +36,7 @@ import {
   EndSessionResponseDto,
   PutSessionDataDto,
   PutSessionDataResponseDto,
+  GetSessionDetailResponseDto,
 } from './dto/session.dto';
 import {
   DeleteExpressionResponseDto,
@@ -68,6 +80,47 @@ export class ExpressionController {
     @Param('childId') childId: string,
   ): Promise<GetExpressionsResponseDto> {
     return this.expressionService.getExpressions(childId);
+  }
+
+  @Get('expressions/:childId/:expressionId')
+  @ApiOperation({ summary: '표현 훈련 상세 조회' })
+  @ApiParam({
+    name: 'childId',
+    description: '아동 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiParam({
+    name: 'expressionId',
+    description: '표현 UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiOkResponse({ type: GetExpressionDetailResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: '잘못된 요청입니다.',
+  })
+  async getExpressionDetail(
+    @Param('childId') childId: string,
+    @Param('expressionId') expressionId: string,
+  ): Promise<GetExpressionDetailResponseDto> {
+    return this.expressionService.getExpressionDetail(childId, expressionId);
+  }
+
+  @Put('expressions')
+  @ApiOperation({ summary: '표현 훈련 데이터 업데이트' })
+  @ApiBody({ type: UpdateExpressionDto })
+  @ApiOkResponse({ type: UpdateExpressionResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: '잘못된 요청입니다.',
+  })
+  async updateExpression(
+    @Body() updateExpressionDto: UpdateExpressionDto,
+  ): Promise<UpdateExpressionResponseDto> {
+    return this.expressionService.updateExpression(
+      updateExpressionDto.expressionUuid,
+      updateExpressionDto,
+    );
   }
 
   @Delete('expressions')
@@ -175,5 +228,23 @@ export class ExpressionController {
       putSessionDataDto.sessionUuid,
       putSessionDataDto,
     );
+  }
+
+  @Get('sessions/:sessionId')
+  @ApiOperation({ summary: '표현 훈련 세션 상세 조회' })
+  @ApiParam({
+    name: 'sessionId',
+    description: '세션 UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiOkResponse({ type: GetSessionDetailResponseDto })
+  @ApiResponse({
+    status: 400,
+    description: '잘못된 요청입니다.',
+  })
+  async getSessionDetail(
+    @Param('sessionId') sessionId: string,
+  ): Promise<GetSessionDetailResponseDto> {
+    return this.expressionService.getSessionDetail(sessionId);
   }
 }

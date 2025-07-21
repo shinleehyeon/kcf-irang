@@ -170,3 +170,107 @@ export class PutSessionDataResponseDto {
   })
   message: string;
 }
+
+export class GetSessionDetailResponseDto {
+  @ApiProperty({
+    description: '세션 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  sessionId: string;
+
+  @ApiProperty({
+    description: '아동 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  childId: string;
+
+  @ApiProperty({
+    description: '총 시도 횟수',
+    example: 10,
+  })
+  totalAttempts: number;
+
+  @ApiProperty({
+    description: '평균 정확도 점수',
+    example: 85.5,
+    required: false,
+  })
+  averageAccuracyScore?: number;
+
+  @ApiProperty({
+    description: '응답 길이 최소값',
+    example: 5,
+    required: false,
+  })
+  responseLengthMin?: number;
+
+  @ApiProperty({
+    description: '응답 길이 최대값',
+    example: 15,
+    required: false,
+  })
+  responseLengthMax?: number;
+
+  @ApiProperty({
+    description: '응답 길이 평균값',
+    example: 10,
+    required: false,
+  })
+  responseLengthMean?: number;
+
+  @ApiProperty({
+    description: '응답 길이 중간값',
+    example: 9,
+    required: false,
+  })
+  responseLengthMedian?: number;
+
+  @ApiProperty({
+    description: '시작 시간',
+    example: '2024-01-01T00:00:00.000Z',
+  })
+  startTime: Date;
+
+  @ApiProperty({
+    description: '종료 시간',
+    example: '2024-01-01T00:00:00.000Z',
+    required: false,
+  })
+  endTime?: Date;
+
+  @ApiProperty({
+    description: '지속 시간 (초)',
+    example: 1800,
+    required: false,
+  })
+  duration?: number;
+
+  @ApiProperty({
+    description: '생성 시간',
+    example: '2024-01-01T00:00:00.000Z',
+  })
+  createdAt: Date;
+
+  @ApiProperty({
+    description: '업데이트 시간',
+    example: '2024-01-01T00:00:00.000Z',
+  })
+  updatedAt: Date;
+
+  @ApiProperty({
+    description: '표현 목록',
+    type: [Object],
+  })
+  expressions: Array<{
+    expressionId: string;
+    targetSentiment: string;
+    expressionAccuracyScore?: number;
+    timeTakenSeconds?: number;
+    childVideoURL?: string;
+    accuracyScore?: number;
+    responseLength?: number;
+    startedAt?: Date;
+    completedAt?: Date;
+    createdAt: Date;
+  }>;
+}

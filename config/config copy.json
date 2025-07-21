@@ -1,0 +1,26 @@
+{
+  "development": {
+    "username": "juany",
+    "password": "posjuany18**",
+    "database": "irang",
+    "host": "maum-irang-irangdb-i2ktoi",
+    "port": 5432,
+    "dialect": "postgres"
+  },
+  "test": {
+    "username": "juany",
+    "password": "posjuany18**",
+    "database": "irang",
+    "host": "maum-irang-irangdb-i2ktoi",
+    "port": 5432,
+    "dialect": "postgres"
+  },
+  "production": {
+    "username": "juany",
+    "password": "posjuany18**",
+    "database": "irang",
+    "host": "maum-irang-irangdb-i2ktoi",
+    "port": 5432,
+    "dialect": "postgres"
+  }
+}

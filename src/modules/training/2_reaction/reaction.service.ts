@@ -171,6 +171,19 @@ export class ReactionService {
     };
   }
 
+  async updateScenarioAccuracy(scenarioId: string, accuracy: number) {
+    await this.findScenarioByUuid(scenarioId);
+
+    await this.reactionScenarioModel.update(
+      { accuracy },
+      { where: { uuid: scenarioId } },
+    );
+
+    return {
+      message: 'Scenario accuracy updated successfully',
+    };
+  }
+
   async putSessionData(
     childId: string,
     sessionId: string,
@@ -199,6 +212,75 @@ export class ReactionService {
     return {
       sessionId: session.uuid,
       message: 'Session data updated successfully',
+    };
+  }
+
+  async getScenarioDetail(childId: string, scenarioId: string) {
+    await this.findChildByUuid(childId);
+
+    const scenario = await this.reactionScenarioModel.findOne({
+      where: { uuid: scenarioId },
+      include: [
+        {
+          model: ReactionSession,
+          where: { childId },
+          attributes: ['uuid'],
+        },
+      ],
+    });
+
+    if (!scenario) {
+      throw new BadRequestException('Scenario not found for this child');
+    }
+
+    return {
+      scenarioId: scenario.uuid,
+      summary: scenario.summary,
+      voiceUrl: scenario.voiceUrl,
+      accuracy: scenario.accuracy,
+      createdAt: scenario.createdAt,
+      updatedAt: scenario.updatedAt,
+      sessionId: scenario.reactionSession.uuid,
+    };
+  }
+
+  async getSessionDetail(sessionId: string) {
+    const session = await this.reactionSessionModel.findOne({
+      where: { uuid: sessionId },
+      include: [
+        {
+          model: ReactionScenario,
+          attributes: ['uuid', 'summary', 'voiceUrl', 'accuracy', 'createdAt'],
+          order: [['createdAt', 'DESC']],
+        },
+      ],
+    });
+
+    if (!session) {
+      throw new BadRequestException('Session not found for this child');
+    }
+
+    return {
+      sessionId: session.uuid,
+      childId: session.childId,
+      totalScore: session.totalScore,
+      totalQuestions: session.totalQuestions,
+      childTalkLengthMin: session.childTalkLengthMin,
+      childTalkLengthMax: session.childTalkLengthMax,
+      childTalkLengthMean: session.childTalkLengthMean,
+      childTalkLengthMedian: session.childTalkLengthMedian,
+      averageAccuracy: session.averageAccuracy,
+      startTime: session.startTime,
+      endTime: session.endTime,
+      createdAt: session.createdAt,
+      updatedAt: session.updatedAt,
+      scenarios: session.scenarios.map((scenario) => ({
+        scenarioId: scenario.uuid,
+        summary: scenario.summary,
+        voiceUrl: scenario.voiceUrl,
+        accuracy: scenario.accuracy,
+        createdAt: scenario.createdAt,
+      })),
     };
   }
 

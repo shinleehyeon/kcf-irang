@@ -32,3 +32,4 @@ export class CreateScenarioResponseDto {
   })
   message: string;
 }
+
