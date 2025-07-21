@@ -51,10 +51,10 @@ export class Expression extends Model {
   timeTakenSeconds: number | null;
 
   @Column({
-    type: DataType.ARRAY(DataType.STRING),
+    type: DataType.STRING,
     allowNull: true,
   })
-  childVideoURL: string;
+  childVideoURL: string | null;
 
   @Column({
     type: DataType.FLOAT,

@@ -6,16 +6,18 @@ import {
   IsOptional,
   Min,
   Max,
+  IsNotEmpty,
 } from 'class-validator';
 
 export class StartSessionDto {
   @ApiProperty({
-    description: '아동 ID',
+    description: '아동 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
+  @IsNotEmpty()
   @IsUUID()
-  childId: string;
+  childUuid: string;
 }
 
 export class StartSessionResponseDto {
@@ -40,12 +42,20 @@ export class StartSessionResponseDto {
 
 export class EndSessionDto {
   @ApiProperty({
-    description: '아동 ID',
+    description: '아동 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
   @IsUUID()
-  childId: string;
+  childUuid: string;
+
+  @ApiProperty({
+    description: '세션 UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
+  @IsUUID()
+  sessionUuid: string;
 }
 
 export class EndSessionResponseDto {
@@ -70,12 +80,20 @@ export class EndSessionResponseDto {
 
 export class PutSessionDataDto {
   @ApiProperty({
-    description: '아동 ID',
+    description: '아동 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
   @IsUUID()
-  childId: string;
+  childUuid: string;
+
+  @ApiProperty({
+    description: '세션 UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
+  @IsUUID()
+  sessionUuid: string;
 
   @ApiProperty({
     description: '총 시도 횟수',

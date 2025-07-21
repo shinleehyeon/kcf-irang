@@ -5,6 +5,7 @@ import {
   ApiResponse,
   ApiParam,
   ApiOkResponse,
+  ApiBody,
 } from '@nestjs/swagger';
 import { ExpressionService } from './expression.service';
 import {
@@ -69,47 +70,37 @@ export class ExpressionController {
     return this.expressionService.getExpressions(childId);
   }
 
-  @Delete('expressions/:expressionId')
+  @Delete('expressions')
   @ApiOperation({ summary: '표현 훈련 삭제' })
-  @ApiParam({
-    name: 'expressionId',
-    description: '표현 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
+  @ApiBody({ type: DeleteExpressionDto })
   @ApiOkResponse({ type: DeleteExpressionResponseDto })
   @ApiResponse({
     status: 400,
     description: '잘못된 요청입니다.',
   })
   async deleteExpression(
-    @Param('expressionId') expressionId: string,
     @Body() deleteExpressionDto: DeleteExpressionDto,
   ): Promise<DeleteExpressionResponseDto> {
     return this.expressionService.deleteExpression(
-      deleteExpressionDto.childId,
-      expressionId,
+      deleteExpressionDto.childUuid,
+      deleteExpressionDto.expressionUuid,
     );
   }
 
-  @Post('expressions/:expressionId/video')
+  @Post('expressions/video')
   @ApiOperation({ summary: '표현에 비디오 URL 연결' })
-  @ApiParam({
-    name: 'expressionId',
-    description: '표현 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
+  @ApiBody({ type: LinkVideoUrlDto })
   @ApiOkResponse({ type: LinkVideoUrlResponseDto })
   @ApiResponse({
     status: 400,
     description: '잘못된 요청입니다.',
   })
   async linkVideoUrl(
-    @Param('expressionId') expressionId: string,
     @Body() linkVideoUrlDto: LinkVideoUrlDto,
   ): Promise<LinkVideoUrlResponseDto> {
     return this.expressionService.linkVideoUrl(
-      linkVideoUrlDto.childId,
-      expressionId,
+      linkVideoUrlDto.childUuid,
+      linkVideoUrlDto.expressionUuid,
       linkVideoUrlDto.videoUrl,
     );
   }
@@ -138,7 +129,7 @@ export class ExpressionController {
     return this.expressionService.getVideoUrl(childId, expressionId);
   }
 
-  @Post('sessions')
+  @Post('sessions/start')
   @ApiOperation({ summary: '표현 훈련 세션 시작' })
   @ApiOkResponse({ type: StartSessionResponseDto })
   @ApiResponse({
@@ -148,49 +139,41 @@ export class ExpressionController {
   async startSession(
     @Body() startSessionDto: StartSessionDto,
   ): Promise<StartSessionResponseDto> {
-    return this.expressionService.startSession(startSessionDto.childId);
+    return this.expressionService.startSession(startSessionDto.childUuid);
   }
 
-  @Post('sessions/:sessionId/end')
+  @Post('sessions/end')
   @ApiOperation({ summary: '표현 훈련 세션 종료' })
-  @ApiParam({
-    name: 'sessionId',
-    description: '세션 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
+  @ApiBody({ type: EndSessionDto })
   @ApiOkResponse({ type: EndSessionResponseDto })
   @ApiResponse({
     status: 400,
     description: '잘못된 요청입니다.',
   })
   async endSession(
-    @Param('sessionId') sessionId: string,
     @Body() endSessionDto: EndSessionDto,
   ): Promise<EndSessionResponseDto> {
-    return this.expressionService.endSession(endSessionDto.childId, sessionId);
+    return this.expressionService.endSession(
+      endSessionDto.childUuid,
+      endSessionDto.sessionUuid,
+    );
   }
 
-  @Post('sessions/:sessionId/data')
+  @Post('sessions/data')
   @ApiOperation({ summary: '표현 훈련 세션 데이터 업데이트' })
-  @ApiParam({
-    name: 'sessionId',
-    description: '세션 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
+  @ApiBody({ type: PutSessionDataDto })
   @ApiOkResponse({ type: PutSessionDataResponseDto })
   @ApiResponse({
     status: 400,
     description: '잘못된 요청입니다.',
   })
   async putSessionData(
-    @Param('sessionId') sessionId: string,
     @Body() putSessionDataDto: PutSessionDataDto,
   ): Promise<PutSessionDataResponseDto> {
-    const { childId, ...sessionData } = putSessionDataDto;
     return this.expressionService.putSessionData(
-      childId,
-      sessionId,
-      sessionData,
+      putSessionDataDto.childUuid,
+      putSessionDataDto.sessionUuid,
+      putSessionDataDto,
     );
   }
 }

@@ -77,9 +77,7 @@ export class ExpressionService {
       expressions: expressions.map((expression) => ({
         expressionId: expression.uuid,
         summary: expression.targetSentiment,
-        videoUrl: Array.isArray(expression.childVideoURL)
-          ? expression.childVideoURL[0]
-          : expression.childVideoURL,
+        videoUrl: expression.childVideoURL,
         accuracy: expression.expressionAccuracyScore,
         createdAt: expression.createdAt,
       })),
@@ -119,7 +117,7 @@ export class ExpressionService {
       throw new BadRequestException('Expression not found for this child');
     }
 
-    await expression.update({ childVideoURL: [videoUrl] });
+    await expression.update({ childVideoURL: videoUrl });
 
     return {
       message: 'Video URL linked successfully',
@@ -139,16 +137,12 @@ export class ExpressionService {
       throw new BadRequestException('Expression not found for this child');
     }
 
-    const videoUrl = Array.isArray(expression.childVideoURL)
-      ? expression.childVideoURL[0]
-      : expression.childVideoURL;
-
-    if (!videoUrl) {
+    if (!expression.childVideoURL) {
       throw new NotFoundException('Video URL not found for this expression');
     }
 
     return {
-      videoUrl,
+      videoUrl: expression.childVideoURL,
     };
   }
 

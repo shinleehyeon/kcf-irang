@@ -45,22 +45,38 @@ export class GetExpressionsResponseDto {
 
 export class DeleteExpressionDto {
   @ApiProperty({
-    description: '아동 ID',
+    description: '아동 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
   @IsUUID()
-  childId: string;
+  childUuid: string;
+
+  @ApiProperty({
+    description: '표현 UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
+  @IsUUID()
+  expressionUuid: string;
 }
 
 export class LinkVideoUrlDto {
   @ApiProperty({
-    description: '아동 ID',
+    description: '아동 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
   @IsUUID()
-  childId: string;
+  childUuid: string;
+
+  @ApiProperty({
+    description: '표현 UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
+  @IsUUID()
+  expressionUuid: string;
 
   @ApiProperty({
     description: '비디오 파일 URL',
