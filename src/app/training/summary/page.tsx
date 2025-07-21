@@ -29,7 +29,7 @@ export default function TrainingSummaryPage() {
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage>종합 요약</BreadcrumbPage>
+                <BreadcrumbPage>종합요약</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
