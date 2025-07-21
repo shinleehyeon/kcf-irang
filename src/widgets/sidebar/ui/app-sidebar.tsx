@@ -76,7 +76,7 @@ export function AppSidebar() {
             <SidebarMenu>
               {sidebarData.navMain.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton className="cursor-default hover:bg-transparent">
+                  <SidebarMenuButton className="cursor-default">
                     <item.icon />
                     <span>{item.title}</span>
                   </SidebarMenuButton>
@@ -114,7 +114,7 @@ export function AppSidebar() {
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton className="cursor-default hover:bg-transparent">
+                  <SidebarMenuButton className="cursor-default">
                     <section.icon />
                     <span>{section.title}</span>
                   </SidebarMenuButton>

@@ -2,7 +2,6 @@ export interface QuizQuestion {
   questionId: string;
   step: 1 | 2 | 3;
   type: string;
-  question: string;
   imageUrl?: string;
   choices: QuizChoice[];
   correctAnswer: string;
@@ -25,7 +24,6 @@ export const patientQuizData: Record<string, Record<number, QuizQuestion[]>> = {
         questionId: 'P001-1-Q1',
         step: 1,
         type: '기본 표정 인식',
-        question: '이 사람의 표정을 보고 기분을 맞춰보세요.',
         imageUrl: '/image/emotion/face.jpg',
         choices: [
           {
@@ -62,7 +60,6 @@ export const patientQuizData: Record<string, Record<number, QuizQuestion[]>> = {
         questionId: 'P001-1-Q2',
         step: 1,
         type: '기본 표정 인식',
-        question: '아기가 어떤 기분인지 선택해보세요.',
         imageUrl: '/image/emotion/face.jpg',
         choices: [
           {
@@ -101,7 +98,6 @@ export const patientQuizData: Record<string, Record<number, QuizQuestion[]>> = {
         questionId: 'P001-2-Q1',
         step: 2,
         type: '상황 이해',
-        question: '엄마가 웃고 있는 표정을 보고 어떤 기분인지 맞춰보세요.',
         imageUrl: '/image/emotion/face.jpg',
         choices: [
           {
@@ -140,7 +136,6 @@ export const patientQuizData: Record<string, Record<number, QuizQuestion[]>> = {
         questionId: 'P001-3-Q1',
         step: 3,
         type: '복합 감정 추론',
-        question: '친구가 선물을 받았지만 원하던 것이 아닐 때의 복잡한 감정은?',
         imageUrl: '/image/emotion/face.jpg',
         choices: [
           {
@@ -182,7 +177,6 @@ export const patientQuizData: Record<string, Record<number, QuizQuestion[]>> = {
         questionId: 'P002-1-Q1',
         step: 1,
         type: '기본 표정 인식',
-        question: '할머니의 표정을 보고 기분을 맞춰보세요.',
         imageUrl: '/image/emotion/face.jpg',
         choices: [
           {
@@ -219,7 +213,7 @@ export const patientQuizData: Record<string, Record<number, QuizQuestion[]>> = {
         questionId: 'P002-1-Q2',
         step: 1,
         type: '기본 표정 인식',
-        question: '강아지가 어떤 기분인지 선택해보세요.',
+
         imageUrl: '/image/emotion/face.jpg',
         choices: [
           {
@@ -261,7 +255,7 @@ export const patientQuizData: Record<string, Record<number, QuizQuestion[]>> = {
         questionId: 'P003-1-Q1',
         step: 1,
         type: '기본 표정 인식',
-        question: '이 사람이 어떤 기분인지 맞춰보세요.',
+
         imageUrl: '/image/emotion/face.jpg',
         choices: [
           {
@@ -303,7 +297,6 @@ export const patientQuizData: Record<string, Record<number, QuizQuestion[]>> = {
         questionId: 'P004-3-Q1',
         step: 3,
         type: '고급 감정 추론',
-        question: '이 상황에서 가장 적절한 감정 반응은?',
         imageUrl: '/image/emotion/face.jpg',
         choices: [
           {
@@ -345,7 +338,6 @@ export const patientQuizData: Record<string, Record<number, QuizQuestion[]>> = {
         questionId: 'P005-2-Q1',
         step: 2,
         type: '상황별 감정 이해',
-        question: '친구가 시험에서 좋은 점수를 받았을 때의 감정을 선택하세요.',
         imageUrl: '/image/emotion/face.jpg',
         choices: [
           {

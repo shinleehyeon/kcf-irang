@@ -114,10 +114,6 @@ export function PatientQuizView({ questions, step }: PatientQuizViewProps) {
         </CardHeader>
 
         <CardContent className="space-y-4">
-          <div className="text-sm font-medium text-gray-700">
-            {currentQuestion.question}
-          </div>
-
           <div className="flex justify-center">
             <div className="relative bg-gray-100 rounded-lg overflow-hidden w-80 h-48">
               <img

@@ -219,7 +219,9 @@ export function PatientDetailView({ patientDetail }: PatientDetailViewProps) {
               <Button
                 variant={selectedStep === 1 ? 'default' : 'outline'}
                 className={`flex items-center gap-2 ${getStepColor(1)} ${
-                  selectedStep === 1 ? '' : 'bg-white'
+                  selectedStep === 1
+                    ? 'hover:bg-blue-100 hover:text-blue-800'
+                    : 'bg-white'
                 }`}
                 onClick={() => setSelectedStep(1)}
               >
@@ -232,26 +234,30 @@ export function PatientDetailView({ patientDetail }: PatientDetailViewProps) {
               <Button
                 variant={selectedStep === 2 ? 'default' : 'outline'}
                 className={`flex items-center gap-2 ${getStepColor(2)} ${
-                  selectedStep === 2 ? '' : 'bg-white'
+                  selectedStep === 2
+                    ? 'hover:bg-orange-100 hover:text-orange-800'
+                    : 'bg-white'
                 }`}
                 onClick={() => setSelectedStep(2)}
               >
                 2단계 훈련
                 <Badge variant="secondary" className="ml-1 text-xs bg-gray-200">
-                  영상
+                  음성
                 </Badge>
               </Button>
 
               <Button
                 variant={selectedStep === 3 ? 'default' : 'outline'}
                 className={`flex items-center gap-2 ${getStepColor(3)} ${
-                  selectedStep === 3 ? '' : 'bg-white'
+                  selectedStep === 3
+                    ? 'hover:bg-green-100 hover:text-green-800'
+                    : 'bg-white'
                 }`}
                 onClick={() => setSelectedStep(3)}
               >
                 3단계 분석
                 <Badge variant="secondary" className="ml-1 text-xs bg-gray-200">
-                  리포트
+                  영상
                 </Badge>
               </Button>
             </div>

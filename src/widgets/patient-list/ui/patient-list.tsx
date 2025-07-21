@@ -153,7 +153,7 @@ export function PatientList() {
           return (
             <Card
               key={patient.id}
-              className="cursor-pointer transition-all duration-200 hover:shadow-lg hover:bg-blue-50 hover:border-blue-200"
+              className="cursor-pointer transition-all duration-200 hover:bg-gray-100 hover:border-gray-200"
               onClick={() => handlePatientSelect(patient)}
             >
               <CardContent className="p-4">
