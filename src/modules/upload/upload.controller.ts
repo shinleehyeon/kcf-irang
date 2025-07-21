@@ -4,7 +4,9 @@ import {
   HttpStatus,
   Post,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
+  Req,
 } from '@nestjs/common';
 import { UploadService } from './upload.service';
 import {
@@ -16,6 +18,8 @@ import {
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { UploadResponseDto } from './dto/upload-response.dto';
+import { ChildGuard } from 'src/modules/auth/guards/child.guard';
+import { Request } from 'express';
 
 @Controller('upload')
 export class UploadController {
@@ -39,17 +43,21 @@ export class UploadController {
   @ApiResponse({ status: 400, description: '잘못된 파일 형식 또는 크기' })
   @UseInterceptors(FileInterceptor('file'))
   @ApiOkResponse({ type: UploadResponseDto })
-  async uploadFile(@UploadedFile() file: Express.Multer.File) {
+  @UseGuards(ChildGuard)
+  async uploadFile(
+    @UploadedFile() file: Express.Multer.File,
+    @Req() req: Request,
+  ) {
     if (!file)
       throw new HttpException('File is required', HttpStatus.BAD_REQUEST);
 
-    const url = await this.uploadService.uploadFile(file);
+    const url = await this.uploadService.uploadFile(file, req.cookies.id);
     return { url };
   }
 
-  @Post('/file/cognition')
+  @Post('/file/system')
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: '1단계 훈련 - 문제 이미지 업로드' })
+  @ApiOperation({ summary: '시스템 파일 업로드' })
   @ApiBody({
     schema: {
       type: 'object',
@@ -66,11 +74,11 @@ export class UploadController {
   @ApiResponse({ status: 400, description: '잘못된 파일 형식 또는 크기' })
   @UseInterceptors(FileInterceptor('file'))
   @ApiOkResponse({ type: UploadResponseDto })
-  async cogUploadFile(@UploadedFile() file: Express.Multer.File) {
+  async cognitionUploadFile(@UploadedFile() file: Express.Multer.File) {
     if (!file)
       throw new HttpException('File is required', HttpStatus.BAD_REQUEST);
 
-    const url = await this.uploadService.uploadFile(file);
+    const url = await this.uploadService.uploadSystemFile(file);
     return { url };
   }
 }

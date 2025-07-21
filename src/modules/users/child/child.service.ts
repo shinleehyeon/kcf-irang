@@ -325,12 +325,12 @@ export class ChildService {
 
     await this.smsService.sendSMS(
       newParent.phone,
-      `[마음이랑] 안녕하세요. 자녀 ${child.name}님의 부모가 ${newParent.name}님으로 변경되었습니다.`,
+      `[마음이랑] 안녕하세요. 자녀 ${child.name}님의 보호자가 ${newParent.name}님으로 변경되었습니다.`,
     );
 
     await this.smsService.sendSMS(
       child.parent.phone,
-      `[마음이랑] 안녕하세요. 자녀 ${child.name}님의 부모가 ${newParent.name}님으로 변경되었습니다.`,
+      `[마음이랑] 안녕하세요. 자녀 ${child.name}님의 보호자가 ${newParent.name}님으로 변경되었습니다.`,
     );
 
     return { message: 'success' };
