@@ -40,7 +40,6 @@ export const sidebarData = {
       ],
     },
     {
-      
       title: '기타',
       url: '/misc',
       icon: Settings,

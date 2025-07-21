@@ -51,17 +51,17 @@ export function PatientTable() {
   };
 
   const handleDelete = (patientId: number) => {
-    const deletedPatient = patients.find(p => p.id === patientId);
-    const newPatients = patients.filter(p => p.id !== patientId);
-    
+    const deletedPatient = patients.find((p) => p.id === patientId);
+    const newPatients = patients.filter((p) => p.id !== patientId);
+
     setPatients(newPatients);
-    
+
     toast.success('환아가 삭제되었습니다', {
       action: {
         label: '되돌리기',
         onClick: () => {
           if (deletedPatient) {
-            setPatients(prev => [...prev, deletedPatient]);
+            setPatients((prev) => [...prev, deletedPatient]);
             toast.success('삭제가 취소되었습니다');
           }
         },
@@ -70,9 +70,9 @@ export function PatientTable() {
   };
 
   const handleSave = (updatedPatient: Patient) => {
-    setPatients(patients.map(p => 
-      p.id === updatedPatient.id ? updatedPatient : p
-    ));
+    setPatients(
+      patients.map((p) => (p.id === updatedPatient.id ? updatedPatient : p))
+    );
   };
 
   const handleEditModalClose = () => {
@@ -129,17 +129,17 @@ export function PatientTable() {
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex items-center justify-end gap-1">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       className="h-8 w-8 p-0"
                       onClick={() => handleEdit(patient)}
                     >
                       <Edit className="h-4 w-4" />
                     </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       className="h-8 w-8 p-0"
                       onClick={() => handleDelete(patient.id)}
                     >
@@ -152,7 +152,7 @@ export function PatientTable() {
           </TableBody>
         </Table>
       </div>
-      
+
       <EditPatientModal
         patient={selectedPatient}
         isOpen={isEditModalOpen}

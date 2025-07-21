@@ -1,1 +1,1 @@
-export { PatientManagement, AddPatientModal } from './ui';
+export { PatientManagement, AddPatientModal, AddGuardianModal } from './ui';

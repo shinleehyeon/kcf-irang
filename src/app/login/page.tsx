@@ -5,7 +5,13 @@ import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { User, Lock, Users } from 'lucide-react';
 
 export default function LoginPage() {
@@ -34,16 +40,17 @@ export default function LoginPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <img 
+            <img
               src="/icon/logo.svg"
-              alt="이랑 로고" 
+              alt="이랑 로고"
               className="h-10 mt-6 w-auto"
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
                 target.style.display = 'none';
                 const parent = target.parentElement;
                 if (parent) {
-                  parent.innerHTML = '<h1 class="text-2xl font-bold text-gray-800">이랑 대시보드</h1>';
+                  parent.innerHTML =
+                    '<h1 class="text-2xl font-bold text-gray-800">이랑 대시보드</h1>';
                 }
               }}
             />
@@ -52,7 +59,10 @@ export default function LoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <label htmlFor="name" className="text-sm font-medium text-gray-700 flex items-center gap-2">
+              <label
+                htmlFor="name"
+                className="text-sm font-medium text-gray-700 flex items-center gap-2"
+              >
                 <User className="w-4 h-4" />
                 이름
               </label>
@@ -68,7 +78,10 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="password" className="text-sm font-medium text-gray-700 flex items-center gap-2">
+              <label
+                htmlFor="password"
+                className="text-sm font-medium text-gray-700 flex items-center gap-2"
+              >
                 <Lock className="w-4 h-4" />
                 패스워드
               </label>
@@ -84,7 +97,10 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="role" className="text-sm font-medium text-gray-700 flex items-center gap-2">
+              <label
+                htmlFor="role"
+                className="text-sm font-medium text-gray-700 flex items-center gap-2"
+              >
                 <Users className="w-4 h-4" />
                 역할
               </label>
@@ -99,8 +115,8 @@ export default function LoginPage() {
               </Select>
             </div>
 
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="w-full bg-[#6B4DF0] hover:bg-[#6B4DF0]/90 text-white h-11 font-semibold"
               disabled={isLoading}
             >
@@ -120,4 +136,4 @@ export default function LoginPage() {
       </Card>
     </div>
   );
-} 
+}

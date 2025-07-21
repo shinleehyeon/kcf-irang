@@ -2,7 +2,11 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import { useState } from 'react';
 import { X, ChevronDownIcon } from 'lucide-react';
 import { toast } from 'sonner';
@@ -43,7 +47,14 @@ export function AddPatientModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.name || !formData.guardian || !formData.phone || !formData.address || !formData.birthDate || !formData.diagnosis) {
+    if (
+      !formData.name ||
+      !formData.guardian ||
+      !formData.phone ||
+      !formData.address ||
+      !formData.birthDate ||
+      !formData.diagnosis
+    ) {
       toast.error('모든 필드를 입력해주세요.');
       return;
     }
@@ -97,14 +108,14 @@ export function AddPatientModal({
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700">
-                보호자명 <span className="text-red-500">*</span>
+                보호자 ID <span className="text-red-500">*</span>
               </label>
               <Input
                 value={formData.guardian}
                 onChange={(e) =>
                   setFormData({ ...formData, guardian: e.target.value })
                 }
-                placeholder="보호자명을 입력하세요"
+                placeholder="보호자 ID을 입력하세요"
                 required
               />
             </div>
@@ -128,17 +139,25 @@ export function AddPatientModal({
               <label className="text-sm font-medium text-gray-700">
                 생년월일 <span className="text-red-500">*</span>
               </label>
-              <Popover open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
+              <Popover
+                open={isDatePickerOpen}
+                onOpenChange={setIsDatePickerOpen}
+              >
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
                     className="w-full justify-between font-normal"
                   >
-                    {birthDate ? birthDate.toLocaleDateString() : "날짜를 선택하세요"}
+                    {birthDate
+                      ? birthDate.toLocaleDateString()
+                      : '날짜를 선택하세요'}
                     <ChevronDownIcon className="h-4 w-4" />
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                <PopoverContent
+                  className="w-auto overflow-hidden p-0"
+                  align="start"
+                >
                   <Calendar
                     mode="single"
                     selected={birthDate}
@@ -152,7 +171,7 @@ export function AddPatientModal({
                       setIsDatePickerOpen(false);
                     }}
                     disabled={(date) =>
-                      date > new Date() || date < new Date("1900-01-01")
+                      date > new Date() || date < new Date('1900-01-01')
                     }
                   />
                 </PopoverContent>
@@ -200,4 +219,4 @@ export function AddPatientModal({
       </div>
     </div>
   );
-} 
+}

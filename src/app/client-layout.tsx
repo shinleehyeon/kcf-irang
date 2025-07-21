@@ -10,7 +10,7 @@ export default function ClientLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  
+
   if (pathname === '/login') {
     return <>{children}</>;
   }
@@ -21,4 +21,4 @@ export default function ClientLayout({
       <SidebarInset>{children}</SidebarInset>
     </SidebarProvider>
   );
-} 
+}
