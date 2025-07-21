@@ -1,16 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsUUID, IsOptional } from 'class-validator';
 
-export class GetScenariosDto {
-  @ApiProperty({
-    description: '아동 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @IsString()
-  @IsUUID()
-  childId: string;
-}
-
 export class ScenarioDto {
   @ApiProperty({
     description: '시나리오 ID',
@@ -61,14 +51,6 @@ export class DeleteScenarioDto {
   @IsString()
   @IsUUID()
   childId: string;
-
-  @ApiProperty({
-    description: '시나리오 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @IsString()
-  @IsUUID()
-  scenarioId: string;
 }
 
 export class LinkVoiceUrlDto {
@@ -94,24 +76,6 @@ export class LinkVoiceUrlDto {
   })
   @IsString()
   voiceUrl: string;
-}
-
-export class GetVoiceUrlDto {
-  @ApiProperty({
-    description: '아동 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @IsString()
-  @IsUUID()
-  childId: string;
-
-  @ApiProperty({
-    description: '시나리오 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @IsString()
-  @IsUUID()
-  scenarioId: string;
 }
 
 export class GetVoiceUrlResponseDto {

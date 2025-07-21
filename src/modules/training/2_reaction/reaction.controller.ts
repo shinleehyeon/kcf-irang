@@ -12,11 +12,9 @@ import {
   CreateScenarioResponseDto,
 } from './dto/create-scenario.dto';
 import {
-  GetScenariosDto,
   GetScenariosResponseDto,
   DeleteScenarioDto,
   LinkVoiceUrlDto,
-  GetVoiceUrlDto,
   GetVoiceUrlResponseDto,
 } from './dto/scenario.dto';
 import {
@@ -27,24 +25,14 @@ import {
   PutSessionDataDto,
   PutSessionDataResponseDto,
 } from './dto/session.dto';
+import {
+  DeleteScenarioResponseDto,
+  LinkVoiceUrlResponseDto,
+} from './dto/common.dto';
 
 @ApiTags('2 - Reaction')
 @Controller('training/reaction')
 export class ReactionController {
-  /*
-  required functions:
-    # scenario functions
-    - create scenarios
-    - get scenarios
-    - delete scenarios
-    - link voiceUrl to scenario
-    - get voiceUrl from scenario
-
-    # session functions
-    - start session
-    - end session
-    - put session data
-  */
   constructor(private readonly reactionService: ReactionService) {}
 
   @Post('scenarios')
@@ -63,17 +51,22 @@ export class ReactionController {
     );
   }
 
-  @Get('scenarios')
+  @Get('scenarios/:childId')
   @ApiOperation({ summary: '반응 훈련 시나리오 목록 조회' })
+  @ApiParam({
+    name: 'childId',
+    description: '아동 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @ApiOkResponse({ type: GetScenariosResponseDto })
   @ApiResponse({
     status: 400,
     description: '잘못된 요청입니다.',
   })
   async getScenarios(
-    @Body() getScenariosDto: GetScenariosDto,
+    @Param('childId') childId: string,
   ): Promise<GetScenariosResponseDto> {
-    return this.reactionService.getScenarios(getScenariosDto.childId);
+    return this.reactionService.getScenarios(childId);
   }
 
   @Delete('scenarios/:scenarioId')
@@ -83,7 +76,7 @@ export class ReactionController {
     description: '시나리오 ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
-  @ApiOkResponse({ description: '시나리오가 성공적으로 삭제되었습니다.' })
+  @ApiOkResponse({ type: DeleteScenarioResponseDto })
   @ApiResponse({
     status: 400,
     description: '잘못된 요청입니다.',
@@ -91,7 +84,7 @@ export class ReactionController {
   async deleteScenario(
     @Param('scenarioId') scenarioId: string,
     @Body() deleteScenarioDto: DeleteScenarioDto,
-  ) {
+  ): Promise<DeleteScenarioResponseDto> {
     return this.reactionService.deleteScenario(
       deleteScenarioDto.childId,
       scenarioId,
@@ -105,7 +98,7 @@ export class ReactionController {
     description: '시나리오 ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
-  @ApiOkResponse({ description: '음성 URL이 성공적으로 연결되었습니다.' })
+  @ApiOkResponse({ type: LinkVoiceUrlResponseDto })
   @ApiResponse({
     status: 400,
     description: '잘못된 요청입니다.',
@@ -113,7 +106,7 @@ export class ReactionController {
   async linkVoiceUrl(
     @Param('scenarioId') scenarioId: string,
     @Body() linkVoiceUrlDto: LinkVoiceUrlDto,
-  ) {
+  ): Promise<LinkVoiceUrlResponseDto> {
     return this.reactionService.linkVoiceUrl(
       linkVoiceUrlDto.childId,
       scenarioId,
@@ -121,11 +114,16 @@ export class ReactionController {
     );
   }
 
-  @Get('scenarios/:scenarioId/voice')
+  @Get('scenarios/:scenarioId/voice/:childId')
   @ApiOperation({ summary: '시나리오 음성 URL 조회' })
   @ApiParam({
     name: 'scenarioId',
     description: '시나리오 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @ApiParam({
+    name: 'childId',
+    description: '아동 ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @ApiOkResponse({ type: GetVoiceUrlResponseDto })
@@ -135,9 +133,9 @@ export class ReactionController {
   })
   async getVoiceUrl(
     @Param('scenarioId') scenarioId: string,
-    @Body() getVoiceUrlDto: GetVoiceUrlDto,
+    @Param('childId') childId: string,
   ): Promise<GetVoiceUrlResponseDto> {
-    return this.reactionService.getVoiceUrl(getVoiceUrlDto.childId, scenarioId);
+    return this.reactionService.getVoiceUrl(childId, scenarioId);
   }
 
   @Post('sessions')

@@ -255,7 +255,15 @@ export class ReactionService {
     }
   }
 
-  private validateSessionData(sessionData: any): void {
+  private validateSessionData(sessionData: {
+    totalScore?: number;
+    totalQuestions?: number;
+    childTalkLengthMin?: number;
+    childTalkLengthMax?: number;
+    childTalkLengthMean?: number;
+    childTalkLengthMedian?: number;
+    averageAccuracy?: number;
+  }): void {
     if (
       sessionData.totalScore !== undefined &&
       (sessionData.totalScore < 0 || sessionData.totalScore > 100)

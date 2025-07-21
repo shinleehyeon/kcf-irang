@@ -1,0 +1,154 @@
+import { ApiProperty } from '@nestjs/swagger';
+import {
+  IsString,
+  IsUUID,
+  IsNumber,
+  IsOptional,
+  Min,
+  Max,
+} from 'class-validator';
+
+export class StartSessionDto {
+  @ApiProperty({
+    description: '아동 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
+  @IsUUID()
+  childId: string;
+}
+
+export class StartSessionResponseDto {
+  @ApiProperty({
+    description: '세션 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  sessionId: string;
+
+  @ApiProperty({
+    description: '응답 메시지',
+    example: 'Session started successfully',
+  })
+  message: string;
+
+  @ApiProperty({
+    description: '세션 시작 시간',
+    example: '2024-01-01T00:00:00.000Z',
+  })
+  startTime: Date;
+}
+
+export class EndSessionDto {
+  @ApiProperty({
+    description: '아동 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
+  @IsUUID()
+  childId: string;
+}
+
+export class EndSessionResponseDto {
+  @ApiProperty({
+    description: '세션 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  sessionId: string;
+
+  @ApiProperty({
+    description: '응답 메시지',
+    example: 'Session ended successfully',
+  })
+  message: string;
+
+  @ApiProperty({
+    description: '세션 종료 시간',
+    example: '2024-01-01T00:15:00.000Z',
+  })
+  endTime: Date;
+}
+
+export class PutSessionDataDto {
+  @ApiProperty({
+    description: '아동 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
+  @IsUUID()
+  childId: string;
+
+  @ApiProperty({
+    description: '총 시도 횟수',
+    example: 10,
+    required: false,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  totalScore?: number;
+
+  @ApiProperty({
+    description: '응답 길이 최소값',
+    example: 5,
+    required: false,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  childTalkLengthMin?: number;
+
+  @ApiProperty({
+    description: '응답 길이 최대값',
+    example: 15,
+    required: false,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  childTalkLengthMax?: number;
+
+  @ApiProperty({
+    description: '응답 길이 평균값',
+    example: 10,
+    required: false,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  childTalkLengthMean?: number;
+
+  @ApiProperty({
+    description: '응답 길이 중간값',
+    example: 9,
+    required: false,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  childTalkLengthMedian?: number;
+
+  @ApiProperty({
+    description: '평균 정확도',
+    example: 85.5,
+    required: false,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  averageAccuracy?: number;
+}
+
+export class PutSessionDataResponseDto {
+  @ApiProperty({
+    description: '세션 ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  sessionId: string;
+
+  @ApiProperty({
+    description: '응답 메시지',
+    example: 'Session data updated successfully',
+  })
+  message: string;
+}
