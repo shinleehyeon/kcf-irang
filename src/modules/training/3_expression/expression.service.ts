@@ -125,17 +125,15 @@ export class ExpressionService {
     };
   }
 
-  async getVideoUrl(childId: string, expressionId: string) {
-    await this.findChildByUuid(childId);
-
+  async getVideoUrl(expressionId: string) {
     const expression = await this.findExpressionByUuid(expressionId);
 
     const session = await this.expressionSessionModel.findOne({
       where: { uuid: expression.expressionSessionId },
     });
 
-    if (!session || session.childId !== childId) {
-      throw new BadRequestException('Expression not found for this child');
+    if (!session) {
+      throw new BadRequestException('Session not found');
     }
 
     if (!expression.childVideoURL) {
@@ -254,22 +252,19 @@ export class ExpressionService {
     };
   }
 
-  async getExpressionDetail(childId: string, expressionId: string) {
-    await this.findChildByUuid(childId);
-
+  async getExpressionDetail(expressionId: string) {
     const expression = await this.expressionModel.findOne({
       where: { uuid: expressionId },
       include: [
         {
           model: ExpressionSession,
-          where: { childId },
           attributes: ['uuid'],
         },
       ],
     });
 
     if (!expression) {
-      throw new BadRequestException('Expression not found for this child');
+      throw new BadRequestException('Expression not found');
     }
 
     return {

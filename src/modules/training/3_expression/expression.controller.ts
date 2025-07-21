@@ -64,7 +64,7 @@ export class ExpressionController {
     );
   }
 
-  @Get('expressions/:childId')
+  @Get('expressions/child/:childId')
   @ApiOperation({ summary: '표현 훈련 목록 조회' })
   @ApiParam({
     name: 'childId',
@@ -82,13 +82,8 @@ export class ExpressionController {
     return this.expressionService.getExpressions(childId);
   }
 
-  @Get('expressions/:childId/:expressionId')
+  @Get('expressions/specific/:expressionId')
   @ApiOperation({ summary: '표현 훈련 상세 조회' })
-  @ApiParam({
-    name: 'childId',
-    description: '아동 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
   @ApiParam({
     name: 'expressionId',
     description: '표현 UUID',
@@ -100,10 +95,9 @@ export class ExpressionController {
     description: '잘못된 요청입니다.',
   })
   async getExpressionDetail(
-    @Param('childId') childId: string,
     @Param('expressionId') expressionId: string,
   ): Promise<GetExpressionDetailResponseDto> {
-    return this.expressionService.getExpressionDetail(childId, expressionId);
+    return this.expressionService.getExpressionDetail(expressionId);
   }
 
   @Put('expressions')
@@ -158,16 +152,11 @@ export class ExpressionController {
     );
   }
 
-  @Get('expressions/:expressionId/video/:childId')
+  @Get('expressions/video/:expressionId')
   @ApiOperation({ summary: '표현 비디오 URL 조회' })
   @ApiParam({
     name: 'expressionId',
     description: '표현 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @ApiParam({
-    name: 'childId',
-    description: '아동 ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @ApiOkResponse({ type: GetVideoUrlResponseDto })
@@ -177,9 +166,8 @@ export class ExpressionController {
   })
   async getVideoUrl(
     @Param('expressionId') expressionId: string,
-    @Param('childId') childId: string,
   ): Promise<GetVideoUrlResponseDto> {
-    return this.expressionService.getVideoUrl(childId, expressionId);
+    return this.expressionService.getVideoUrl(expressionId);
   }
 
   @Post('sessions/start')

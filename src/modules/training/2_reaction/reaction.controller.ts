@@ -64,7 +64,7 @@ export class ReactionController {
     );
   }
 
-  @Get('scenarios/:childUuid')
+  @Get('scenarios/child/:childUuid')
   @ApiOperation({ summary: '반응 훈련 시나리오 목록 조회' })
   @ApiParam({
     name: 'childUuid',
@@ -82,13 +82,8 @@ export class ReactionController {
     return this.reactionService.getScenarios(childUuid);
   }
 
-  @Get('scenarios/:childUuid/:scenarioId')
+  @Get('scenarios/specific/:scenarioId')
   @ApiOperation({ summary: '반응 훈련 시나리오 상세 조회' })
-  @ApiParam({
-    name: 'childUuid',
-    description: '아동 UUID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
   @ApiParam({
     name: 'scenarioId',
     description: '시나리오 UUID',
@@ -100,10 +95,9 @@ export class ReactionController {
     description: '잘못된 요청입니다.',
   })
   async getScenarioDetail(
-    @Param('childUuid') childUuid: string,
     @Param('scenarioId') scenarioId: string,
   ): Promise<GetScenarioDetailResponseDto> {
-    return this.reactionService.getScenarioDetail(childUuid, scenarioId);
+    return this.reactionService.getScenarioDetail(scenarioId);
   }
 
   @Delete('scenarios')
@@ -141,16 +135,11 @@ export class ReactionController {
     );
   }
 
-  @Get('scenarios/:scenarioId/voice/:childId')
+  @Get('scenarios/voice/:scenarioId')
   @ApiOperation({ summary: '시나리오 음성 URL 조회' })
   @ApiParam({
     name: 'scenarioId',
     description: '시나리오 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @ApiParam({
-    name: 'childId',
-    description: '아동 ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @ApiOkResponse({ type: GetVoiceUrlResponseDto })
@@ -160,9 +149,8 @@ export class ReactionController {
   })
   async getVoiceUrl(
     @Param('scenarioId') scenarioId: string,
-    @Param('childId') childId: string,
   ): Promise<GetVoiceUrlResponseDto> {
-    return this.reactionService.getVoiceUrl(childId, scenarioId);
+    return this.reactionService.getVoiceUrl(scenarioId);
   }
 
   @Post('sessions/start')

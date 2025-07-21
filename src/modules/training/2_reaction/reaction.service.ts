@@ -108,17 +108,15 @@ export class ReactionService {
     };
   }
 
-  async getVoiceUrl(childId: string, scenarioId: string) {
-    await this.findChildByUuid(childId);
-
+  async getVoiceUrl(scenarioId: string) {
     const scenario = await this.findScenarioByUuid(scenarioId);
 
     const session = await this.reactionSessionModel.findOne({
       where: { uuid: scenario.reactionSessionId },
     });
 
-    if (!session || session.childId !== childId) {
-      throw new BadRequestException('Scenario not found for this child');
+    if (!session) {
+      throw new BadRequestException('Session not found');
     }
 
     if (!scenario.voiceUrl) {
@@ -215,22 +213,19 @@ export class ReactionService {
     };
   }
 
-  async getScenarioDetail(childId: string, scenarioId: string) {
-    await this.findChildByUuid(childId);
-
+  async getScenarioDetail(scenarioId: string) {
     const scenario = await this.reactionScenarioModel.findOne({
       where: { uuid: scenarioId },
       include: [
         {
           model: ReactionSession,
-          where: { childId },
           attributes: ['uuid'],
         },
       ],
     });
 
     if (!scenario) {
-      throw new BadRequestException('Scenario not found for this child');
+      throw new BadRequestException('Scenario not found');
     }
 
     return {
