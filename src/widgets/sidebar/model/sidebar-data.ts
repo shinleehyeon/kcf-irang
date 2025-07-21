@@ -3,7 +3,7 @@ import { Home, Users, FileText, Settings } from 'lucide-react';
 export const sidebarData = {
   home: {
     title: '홈',
-    url: '/',
+    url: '/dashboard',
     icon: Home,
   },
   navMain: [
@@ -40,6 +40,7 @@ export const sidebarData = {
       ],
     },
     {
+      
       title: '기타',
       url: '/misc',
       icon: Settings,
