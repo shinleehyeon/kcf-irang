@@ -149,7 +149,7 @@ export function HomeDashboard() {
                 setFilter(value)
               }
             >
-              <SelectTrigger className="w-30">
+              <SelectTrigger className="w-25">
                 <SlidersHorizontal className="w-2 h-4" />
                 <SelectValue placeholder="필터 선택" />
               </SelectTrigger>
