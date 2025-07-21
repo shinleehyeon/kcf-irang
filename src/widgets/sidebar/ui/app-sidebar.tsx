@@ -59,6 +59,7 @@ export function AppSidebar() {
                 <SidebarMenuButton
                   asChild
                   isActive={isActive(sidebarData.home.url)}
+                  className="hover:bg-gray-100"
                 >
                   <a href={sidebarData.home.url}>
                     <sidebarData.home.icon />
@@ -76,7 +77,7 @@ export function AppSidebar() {
             <SidebarMenu>
               {sidebarData.navMain.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton className="cursor-default">
+                  <SidebarMenuButton className="cursor-default hover:bg-[#F8FAFC] active:bg-[#F8FAFC]">
                     <item.icon />
                     <span>{item.title}</span>
                   </SidebarMenuButton>
@@ -87,6 +88,7 @@ export function AppSidebar() {
                           <SidebarMenuSubButton
                             asChild
                             isActive={isActive(subItem.url)}
+                            className="hover:bg-gray-100 hover:text-black active:bg-gray-100 active:text-black"
                           >
                             <a href={subItem.url}>
                               <span>{subItem.title}</span>
@@ -114,7 +116,7 @@ export function AppSidebar() {
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton className="cursor-default">
+                  <SidebarMenuButton className="cursor-default hover:bg-[#F8FAFC] active:bg-[#F8FAFC]">
                     <section.icon />
                     <span>{section.title}</span>
                   </SidebarMenuButton>
@@ -125,6 +127,7 @@ export function AppSidebar() {
                           <SidebarMenuSubButton
                             asChild
                             isActive={isActive(subItem.url)}
+                            className="hover:bg-gray-100 hover:text-black active:bg-gray-100 active:text-black"
                           >
                             <a href={subItem.url}>
                               <span>{subItem.title}</span>
