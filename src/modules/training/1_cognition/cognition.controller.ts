@@ -16,7 +16,7 @@ import {
 } from './dto/submit-answer.dto';
 import { SessionResultResponseDto } from './dto/get-result.dto';
 
-@ApiTags('1 - Cognition')
+@ApiTags('[Training] 1 - Cognition')
 @Controller('training/cognition')
 export class CognitionController {
   constructor(private readonly cognitionService: CognitionService) {}

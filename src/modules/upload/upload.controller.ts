@@ -15,12 +15,14 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiResponse,
+  ApiTags,
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { UploadResponseDto } from './dto/upload-response.dto';
 import { ChildGuard } from 'src/modules/auth/guards/child.guard';
 import { Request } from 'express';
 
+@ApiTags('[Training] Upload')
 @Controller('upload')
 export class UploadController {
   constructor(private readonly uploadService: UploadService) {}

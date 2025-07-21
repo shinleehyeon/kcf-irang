@@ -43,7 +43,7 @@ import {
   LinkVoiceUrlResponseDto,
 } from './dto/common.dto';
 
-@ApiTags('2 - Reaction')
+@ApiTags('[Training] 2 - Reaction')
 @Controller('training/reaction')
 export class ReactionController {
   constructor(private readonly reactionService: ReactionService) {}

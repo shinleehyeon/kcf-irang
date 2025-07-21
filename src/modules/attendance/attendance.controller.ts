@@ -12,7 +12,7 @@ import { CheckAttendanceResponseDto } from './dto/check-attendance.dto';
 import { MonthlyAttendanceResponseDto } from './dto/monthly-attendance.dto';
 import { Request } from 'express';
 
-@ApiTags('Attendance')
+@ApiTags('[Training] Attendance')
 @Controller('attendance')
 export class AttendanceController {
   constructor(private readonly attendanceService: AttendanceService) {}

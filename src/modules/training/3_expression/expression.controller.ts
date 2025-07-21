@@ -43,7 +43,7 @@ import {
   LinkVideoUrlResponseDto,
 } from './dto/common.dto';
 
-@ApiTags('3 - Expression')
+@ApiTags('[Training] 3 - Expression')
 @Controller('training/expression')
 export class ExpressionController {
   constructor(private readonly expressionService: ExpressionService) {}

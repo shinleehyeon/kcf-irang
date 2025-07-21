@@ -20,7 +20,9 @@ import {
   PaginatedChildResponseDto,
 } from '../dto/child/child-response.dto';
 import { Request } from 'express';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('[Dashboard] Children')
 @Controller('users')
 @UseGuards(ManagerGuard)
 export class ChildController {

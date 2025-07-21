@@ -17,7 +17,9 @@ import {
   PaginatedManagerResponseDto,
 } from '../dto/manager/manager-response.dto';
 import { UpdateManagerDto } from '../dto/manager/update-manager.dto';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('[Dashboard] Managers')
 @Controller('users')
 @UseGuards(DoctorGuard)
 export class ManagerController {
