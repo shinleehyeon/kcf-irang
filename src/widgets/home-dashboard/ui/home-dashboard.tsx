@@ -7,6 +7,7 @@ import { MemberGrid, type Member } from '@/widgets/member-grid';
 import { AddPatientModal } from '@/widgets/patient-management';
 import { useState } from 'react';
 import { memberData } from '@/widgets/member-grid/model/member-data';
+import { toast } from 'sonner';
 
 export function HomeDashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -52,7 +53,7 @@ export function HomeDashboard() {
 
     setMembers([...members, newMember]);
     console.log('새 환아 등록:', newPatient);
-    alert('환아가 성공적으로 등록되었습니다!');
+    toast.success('환아가 성공적으로 등록되었습니다!');
   };
 
   return (

@@ -5,6 +5,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useState } from 'react';
 import { X, ChevronDownIcon } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface PatientFormData {
   name: string;
@@ -43,7 +44,7 @@ export function AddPatientModal({
     e.preventDefault();
 
     if (!formData.name || !formData.guardian || !formData.phone || !formData.address || !formData.birthDate || !formData.diagnosis) {
-      alert('모든 필드를 입력해주세요.');
+      toast.error('모든 필드를 입력해주세요.');
       return;
     }
 

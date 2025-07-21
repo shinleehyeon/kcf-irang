@@ -12,6 +12,7 @@ import {
 import { Edit, Trash2, Phone } from 'lucide-react';
 import { patientData, type Patient } from '../model/patient-data';
 import { EditPatientModal } from '@/widgets/patient-management/ui/edit-patient-modal';
+import { toast } from 'sonner';
 
 function getStatusColor(status: Patient['status']) {
   switch (status) {
@@ -50,9 +51,22 @@ export function PatientTable() {
   };
 
   const handleDelete = (patientId: number) => {
-    if (window.confirm('이 환아를 삭제하시겠습니까?')) {
-      setPatients(patients.filter(p => p.id !== patientId));
-    }
+    const deletedPatient = patients.find(p => p.id === patientId);
+    const newPatients = patients.filter(p => p.id !== patientId);
+    
+    setPatients(newPatients);
+    
+    toast.success('환아가 삭제되었습니다', {
+      action: {
+        label: '되돌리기',
+        onClick: () => {
+          if (deletedPatient) {
+            setPatients(prev => [...prev, deletedPatient]);
+            toast.success('삭제가 취소되었습니다');
+          }
+        },
+      },
+    });
   };
 
   const handleSave = (updatedPatient: Patient) => {
