@@ -82,7 +82,7 @@ export function StepSummary() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              평균 반응 시간
+              평균 응답 시간
             </CardTitle>
           </CardHeader>
           <CardContent>

@@ -16,11 +16,11 @@ export function PatientQuizView({ questions, step }: PatientQuizViewProps) {
   const getStepColor = (step: number) => {
     switch (step) {
       case 1:
-        return 'bg-blue-100 text-blue-800'; // 파란색
+        return 'bg-blue-100 text-blue-800';
       case 2:
-        return 'bg-orange-100 text-orange-800'; // 주황색
+        return 'bg-orange-100 text-orange-800';
       case 3:
-        return 'bg-green-100 text-green-800'; // 초록색
+        return 'bg-green-100 text-green-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }
@@ -166,7 +166,7 @@ export function PatientQuizView({ questions, step }: PatientQuizViewProps) {
                 return (
                   <div
                     key={choice.id}
-                    className={`p-6 border-2 rounded-2xl ${borderColor} ${bgColor} relative transition-all duration-200 cursor-pointer hover:shadow-md`}
+                    className={`p-6 border-2 rounded-2xl ${borderColor} ${bgColor} relative transition-all duration-200 cursor-pointer`}
                   >
                     <div className="text-center">
                       <div className="text-lg font-semibold text-gray-800">

@@ -29,7 +29,6 @@ interface ChartDataPoint {
 }
 
 export function StepChart({ stepData, stepNumber }: StepChartProps) {
-  // 반응 시간 추이 차트 데이터 생성 - 세션별로 모든 환아 데이터를 포함
   const maxSessions = Math.max(...stepData.map((p) => p.sessions.length));
   const responseTimeProgressData = [];
 

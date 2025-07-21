@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { User, TrendingUp, Clock, Activity, ArrowLeft } from 'lucide-react';
+import { Users, TrendingUp, Clock, Activity, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   patientsData,
@@ -32,11 +32,11 @@ export function PatientList() {
   const getStepColor = (step: number) => {
     switch (step) {
       case 1:
-        return 'bg-blue-100 text-blue-800'; // 파란색
+        return 'bg-blue-100 text-blue-800';
       case 2:
-        return 'bg-orange-100 text-orange-800'; // 주황색
+        return 'bg-orange-100 text-orange-800';
       case 3:
-        return 'bg-green-100 text-green-800'; // 초록색
+        return 'bg-green-100 text-green-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }
@@ -81,7 +81,7 @@ export function PatientList() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <User className="w-4 h-4" />총 환아 수
+              <Users className="w-4 h-4" />총 환아 수
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -92,7 +92,7 @@ export function PatientList() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Activity className="w-4 h-4" />총 세션 수
+              <Activity className="w-4 h-4" />총 훈련 수
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -153,7 +153,7 @@ export function PatientList() {
           return (
             <Card
               key={patient.id}
-              className="cursor-pointer transition-all duration-200 hover:shadow-lg hover:border-blue-200"
+              className="cursor-pointer transition-all duration-200 hover:shadow-lg hover:bg-blue-50 hover:border-blue-200"
               onClick={() => handlePatientSelect(patient)}
             >
               <CardContent className="p-4">

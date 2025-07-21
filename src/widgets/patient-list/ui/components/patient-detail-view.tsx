@@ -30,17 +30,16 @@ export function PatientDetailView({ patientDetail }: PatientDetailViewProps) {
   const getStepColor = (step: number) => {
     switch (step) {
       case 1:
-        return 'bg-blue-100 text-blue-800'; // 파란색
+        return 'bg-blue-100 text-blue-800';
       case 2:
-        return 'bg-orange-100 text-orange-800'; // 주황색
+        return 'bg-orange-100 text-orange-800';
       case 3:
-        return 'bg-green-100 text-green-800'; // 초록색
+        return 'bg-green-100 text-green-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }
   };
 
-  // 취약 감정 분석 함수
   const getWeakEmotion = () => {
     const quizData = patientQuizData[patient.id]?.[1];
     if (!quizData) return '데이터 없음';
@@ -49,13 +48,11 @@ export function PatientDetailView({ patientDetail }: PatientDetailViewProps) {
 
     quizData.forEach((question) => {
       if (question.userAnswer && !question.isCorrect) {
-        // 틀린 답에서 정답이 무엇이었는지 확인
         const correctAnswer = question.correctAnswer;
         emotionErrors[correctAnswer] = (emotionErrors[correctAnswer] || 0) + 1;
       }
     });
 
-    // 가장 많이 틀린 감정 찾기
     const weakEmotion = Object.keys(emotionErrors).reduce(
       (a, b) => (emotionErrors[a] > emotionErrors[b] ? a : b),
       '없음'
@@ -98,7 +95,7 @@ export function PatientDetailView({ patientDetail }: PatientDetailViewProps) {
               <div className="text-lg font-bold text-slate-700">
                 {patient.totalSessions}
               </div>
-              <div className="text-sm text-muted-foreground">총 세션 수</div>
+              <div className="text-sm text-muted-foreground">총 훈련 수</div>
             </div>
             <div className="text-center">
               <div className="text-lg font-bold text-slate-700">
@@ -227,7 +224,7 @@ export function PatientDetailView({ patientDetail }: PatientDetailViewProps) {
                 onClick={() => setSelectedStep(1)}
               >
                 1단계 퀴즈
-                <Badge variant="secondary" className="ml-1 text-xs">
+                <Badge variant="secondary" className="ml-1 text-xs bg-gray-200">
                   {patientQuizData[patient.id]?.[1]?.length || 0}문제
                 </Badge>
               </Button>
