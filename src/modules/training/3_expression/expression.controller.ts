@@ -200,7 +200,7 @@ export class ExpressionController {
     );
   }
 
-  @Post('sessions/data')
+  @Put('sessions/data')
   @ApiOperation({ summary: '표현 훈련 세션 데이터 업데이트' })
   @ApiBody({ type: PutSessionDataDto })
   @ApiOkResponse({ type: PutSessionDataResponseDto })
