@@ -74,7 +74,7 @@ export class ManagerController {
   }
 
   @ApiOperation({ summary: 'Update Manager Info' })
-  @ApiParam({ name: 'id', type: String, required: true })
+  @ApiParam({ name: 'uuid', type: String, required: true })
   @ApiBody({ type: UpdateManagerDto })
   @ApiResponse({
     status: 200,
@@ -84,16 +84,16 @@ export class ManagerController {
       example: { message: 'success' },
     },
   })
-  @Put('manager/:id')
+  @Put('manager/:uuid')
   async updateManagerInfo(
-    @Param('id') id: string,
+    @Param('uuid') uuid: string,
     @Body() updateManagerDto: UpdateManagerDto,
   ) {
-    return this.managerService.updateManagerInfo(id, updateManagerDto);
+    return this.managerService.updateManagerInfo(uuid, updateManagerDto);
   }
 
   @ApiOperation({ summary: 'Delete Manager' })
-  @ApiParam({ name: 'id', type: String, required: true })
+  @ApiParam({ name: 'uuid', type: String, required: true })
   @ApiResponse({
     status: 200,
     schema: {
@@ -102,8 +102,8 @@ export class ManagerController {
       example: { message: 'success' },
     },
   })
-  @Delete('manager/:id')
-  async deleteManager(@Param('id') id: string) {
-    return this.managerService.deleteManager(id);
+  @Delete('manager/:uuid')
+  async deleteManager(@Param('uuid') uuid: string) {
+    return this.managerService.deleteManager(uuid);
   }
 }

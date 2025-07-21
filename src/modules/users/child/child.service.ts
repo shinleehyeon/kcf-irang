@@ -9,6 +9,8 @@ import { Op } from 'sequelize';
 import { CreateChildDto } from '../dto/child/create-child.dto';
 import { UpdateChildDto } from '../dto/child/update-child.dto';
 import { SmsService } from 'src/shared/sms/sms.service';
+import { Manager } from 'src/shared/entities/users/manager.entity';
+import { TrainingStatus } from 'src/shared/enums/trainingStatus.enum';
 
 @Injectable()
 export class ChildService {
@@ -16,6 +18,8 @@ export class ChildService {
     @InjectModel(Child)
     private childModel: typeof Child,
     private readonly smsService: SmsService,
+    @InjectModel(Manager)
+    private managerModel: typeof Manager,
   ) {}
 
   private async validateRequest(
@@ -67,8 +71,19 @@ export class ChildService {
   }
 
   async createChild(createChildDto: CreateChildDto) {
+    const manager = await this.managerModel.findOne({
+      where: { id: createChildDto.parentId },
+    });
+    if (!manager) {
+      throw new BadRequestException('Manager not found');
+    }
+    if (manager.role !== 'parents') {
+      throw new BadRequestException('Manager is not a parent');
+    }
+
     const child = await this.childModel.create({
       ...createChildDto,
+      parentId: manager.uuid,
       trainStatus: 'active',
       currentTrainingStage: '1',
       trainingStartDate: new Date(),
@@ -102,8 +117,13 @@ export class ChildService {
     }
 
     const child = await this.childModel.findOne({
-      where: { id },
+      where: { userId: id },
     });
+
+    if (!child) {
+      throw new BadRequestException('Child not found');
+    }
+
     return child;
   }
 
@@ -160,8 +180,10 @@ export class ChildService {
     };
   }
 
-  async updateChildInfo(childId: string, updateChildDto: UpdateChildDto) {
-    const child = await this.childModel.findByPk(childId);
+  async updateChildInfo(childUuid: string, updateChildDto: UpdateChildDto) {
+    const child = await this.childModel.findOne({
+      where: { uuid: childUuid },
+    });
     if (!child) {
       throw new BadRequestException('Child not found');
     }
@@ -178,10 +200,13 @@ export class ChildService {
   }
 
   async updateTrainingStatus(
-    childId: string,
+    childUuid: string,
     trainStatus: 'active' | 'paused' | 'ended',
   ) {
-    const child = await this.childModel.findByPk(childId);
+    const child = await this.childModel.findOne({
+      where: { uuid: childUuid },
+      include: [{ model: Manager, attributes: ['phone'] }],
+    });
     if (!child) {
       throw new BadRequestException('Child not found');
     }
@@ -195,6 +220,8 @@ export class ChildService {
         'Cannot update training status for ended training',
       );
     }
+
+    let previousTrainingStatus = child.trainStatus;
 
     switch (trainStatus) {
       case 'active':
@@ -236,17 +263,20 @@ export class ChildService {
 
     await this.smsService.sendSMS(
       child.parent.phone,
-      `[마음이랑] 안녕하세요. 자녀 ${child.name}님의 훈련 상태가 ${trainStatus}로 변경되었습니다.`,
+      `[마음이랑] 안녕하세요. 자녀 ${child.name}님의 훈련 상태가 ${TrainingStatus[`${previousTrainingStatus}`.toUpperCase()]}에서 ${TrainingStatus[`${trainStatus}`.toUpperCase()]}으로 변경되었습니다.`,
     );
 
     return { message: 'success' };
   }
 
   async updateTrainingStage(
-    childId: string,
+    childUuid: string,
     currentTrainingStage: '1' | '2' | '3' | 'autonomy',
   ) {
-    const child = await this.childModel.findByPk(childId);
+    const child = await this.childModel.findOne({
+      where: { uuid: childUuid },
+      include: [{ model: Manager, attributes: ['phone'] }],
+    });
     if (!child) {
       throw new BadRequestException('Child not found');
     }
@@ -259,19 +289,56 @@ export class ChildService {
       throw new BadRequestException('Training stage is already the same');
     }
 
+    let previousTrainingStage = child.currentTrainingStage;
+
     await child.update({ currentTrainingStage });
 
     await this.smsService.sendSMS(
       child.parent.phone,
-      `[마음이랑] 안녕하세요. 자녀 ${child.name}님의 훈련 단계가 ${currentTrainingStage}로 변경되었습니다.`,
+      `[마음이랑] 안녕하세요. 자녀 ${child.name}님의 훈련 단계가 ${`${previousTrainingStage}`.replace('autonomy', '자율')}단계에서 ${`${currentTrainingStage}`.replace('autonomy', '자율')}단계로 변경되었습니다.`,
     );
 
     return { message: 'success' };
   }
 
-  async deleteChild(id: string) {
+  async changeParent(childUuid: string, newParentUuid: string) {
+    const child = await this.childModel.findOne({
+      where: { uuid: childUuid },
+      include: [{ model: Manager, attributes: ['phone'] }],
+    });
+    if (!child) {
+      throw new BadRequestException('Child not found');
+    }
+
+    const newParent = await this.managerModel.findOne({
+      where: { uuid: newParentUuid },
+    });
+    if (!newParent) {
+      throw new BadRequestException('New parent not found');
+    }
+
+    if (newParent.role !== 'parents') {
+      throw new BadRequestException('New parent is not a parent');
+    }
+
+    await child.update({ parentId: newParent.uuid });
+
+    await this.smsService.sendSMS(
+      newParent.phone,
+      `[마음이랑] 안녕하세요. 자녀 ${child.name}님의 부모가 ${newParent.name}님으로 변경되었습니다.`,
+    );
+
+    await this.smsService.sendSMS(
+      child.parent.phone,
+      `[마음이랑] 안녕하세요. 자녀 ${child.name}님의 부모가 ${newParent.name}님으로 변경되었습니다.`,
+    );
+
+    return { message: 'success' };
+  }
+
+  async deleteChild(uuid: string) {
     await this.childModel.destroy({
-      where: { id },
+      where: { uuid },
     });
     return { message: 'success' };
   }

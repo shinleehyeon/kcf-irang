@@ -8,7 +8,6 @@ import {
   UseGuards,
   Req,
 } from '@nestjs/common';
-import { UsersService } from '../users.service';
 import { CreateChildDto } from '../dto/child/create-child.dto';
 import { UpdateChildDto } from '../dto/child/update-child.dto';
 import { ChildService } from './child.service';
@@ -25,7 +24,6 @@ import { Request } from 'express';
 @UseGuards(ManagerGuard)
 export class ChildController {
   constructor(
-    private readonly usersService: UsersService,
     private readonly childService: ChildService,
   ) {}
 
@@ -97,19 +95,19 @@ export class ChildController {
   }
 
   @ApiOperation({ summary: 'Update Child Info' })
-  @ApiParam({ name: 'id', type: String, required: true })
+  @ApiParam({ name: 'uuid', type: String, required: true })
   @ApiBody({ type: UpdateChildDto })
   @ApiResponse({ status: 200, type: ChildResponseDto })
-  @Post('child/update/:id')
+  @Post('child/update/:uuid')
   async updateChildInfo(
-    @Param('id') id: string,
+    @Param('uuid') uuid: string,
     @Body() updateChildDto: UpdateChildDto,
   ) {
-    return this.childService.updateChildInfo(id, updateChildDto);
+    return this.childService.updateChildInfo(uuid, updateChildDto);
   }
 
   @ApiOperation({ summary: 'Update Training Status' })
-  @ApiParam({ name: 'id', type: String, required: true })
+  @ApiParam({ name: 'uuid', type: String, required: true })
   @ApiParam({ name: 'status', type: String, required: true })
   @ApiResponse({
     status: 200,
@@ -119,16 +117,16 @@ export class ChildController {
       example: { message: 'success' },
     },
   })
-  @Post('child/update/training-status/:id/:status')
+  @Post('child/update/training-status/:uuid/:status')
   async updateTrainingStatus(
-    @Param('id') id: string,
+    @Param('uuid') uuid: string,
     @Param('status') status: 'active' | 'paused' | 'ended',
   ) {
-    return this.childService.updateTrainingStatus(id, status);
+    return this.childService.updateTrainingStatus(uuid, status);
   }
 
   @ApiOperation({ summary: 'Update Training Stage' })
-  @ApiParam({ name: 'id', type: String, required: true })
+  @ApiParam({ name: 'uuid', type: String, required: true })
   @ApiParam({ name: 'stage', type: String, required: true })
   @ApiResponse({
     status: 200,
@@ -138,17 +136,17 @@ export class ChildController {
       example: { message: 'success' },
     },
   })
-  @Post('child/update/training-stage/:id/:stage')
+  @Post('child/update/training-stage/:uuid/:stage')
   async updateTrainingStage(
-    @Param('id') id: string,
+    @Param('uuid') uuid: string,
     @Param('stage') stage: '1' | '2' | '3' | 'autonomy',
   ) {
-    return this.childService.updateTrainingStage(id, stage);
+    return this.childService.updateTrainingStage(uuid, stage);
   }
 
-  @ApiOperation({ summary: 'Link Parent and Child' })
-  @ApiParam({ name: 'childId', type: String, required: true })
-  @ApiParam({ name: 'parentId', type: String, required: true })
+  @ApiOperation({ summary: 'Change Parent' })
+  @ApiParam({ name: 'childUuid', type: String, required: true })
+  @ApiParam({ name: 'newParentUuid', type: String, required: true })
   @ApiResponse({
     status: 200,
     schema: {
@@ -157,31 +155,16 @@ export class ChildController {
       example: { message: 'success' },
     },
   })
-  @Post('child/link-parent/:childId/:parentId')
-  async linkParentAndChild(
-    @Param('childId') childId: string,
-    @Param('parentId') parentId: string,
+  @Post('child/change-parent/:childUuid/:newParentUuid')
+  async changeParent(
+    @Param('childUuid') childUuid: string,
+    @Param('newParentUuid') newParentUuid: string,
   ) {
-    return this.usersService.linkParentAndChild(childId, parentId);
-  }
-
-  @ApiOperation({ summary: 'Unlink Parent and Child' })
-  @ApiParam({ name: 'childId', type: String, required: true })
-  @ApiResponse({
-    status: 200,
-    schema: {
-      type: 'object',
-      properties: { message: { type: 'string' } },
-      example: { message: 'success' },
-    },
-  })
-  @Post('child/unlink-parent/:childId')
-  async unlinkParentAndChild(@Param('childId') childId: string) {
-    return this.usersService.unlinkParentAndChild(childId);
+    return this.childService.changeParent(childUuid, newParentUuid);
   }
 
   @ApiOperation({ summary: 'Delete Child' })
-  @ApiParam({ name: 'id', type: String, required: true })
+  @ApiParam({ name: 'uuid', type: String, required: true })
   @ApiResponse({
     status: 200,
     schema: {
@@ -190,8 +173,8 @@ export class ChildController {
       example: { message: 'success' },
     },
   })
-  @Delete('child/:id')
-  async deleteChild(@Param('id') id: string) {
-    return this.childService.deleteChild(id);
+  @Delete('child/:uuid')
+  async deleteChild(@Param('uuid') uuid: string) {
+    return this.childService.deleteChild(uuid);
   }
 }

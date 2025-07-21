@@ -78,9 +78,9 @@ export class ManagerService {
     return { message: 'success' };
   }
 
-  async deleteManager(id: string) {
+  async deleteManager(uuid: string) {
     await this.managerModel.destroy({
-      where: { id },
+      where: { uuid },
     });
     return { message: 'success' };
   }

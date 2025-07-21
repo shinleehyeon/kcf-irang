@@ -26,13 +26,13 @@ export class CreateChildDto {
   })
   name: string;
 
-  @IsDateString()
+  @IsString()
   @IsNotEmpty()
   @ApiProperty({
     description: 'Birth',
     example: '2020-01-01',
   })
-  birth: Date;
+  birth: string;
 
   @IsString()
   @IsNotEmpty()
