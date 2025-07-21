@@ -1,6 +1,9 @@
+'use client';
+
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { User, Clock } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { type Member } from '../model/member-data';
 
 interface MemberCardProps {
@@ -12,11 +15,20 @@ interface MemberGridProps {
 }
 
 function MemberCard({ member }: MemberCardProps) {
+  const router = useRouter();
+
+  const handleCardClick = () => {
+    router.push('/patient/manage');
+  };
+
   return (
-    <div className="group flex items-center gap-3 p-4 rounded-lg border hover:bg-accent  transition-all duration-300 cursor-pointer">
+    <div 
+      className="group flex items-center gap-3 p-4 rounded-lg border hover:bg-accent  transition-all duration-300 cursor-pointer"
+      onClick={handleCardClick}
+    >
       <Avatar className="h-12 w-12 transition-all duration-300">
         <AvatarImage src="" alt={member.name} />
-        <AvatarFallback className="bg-muted group-hover:bg-blue-100 transition-colors duration-300">
+        <AvatarFallback className="bg-muted group-hover:bg-gray-200 transition-colors duration-300">
           {member.name.slice(0, 2)}
         </AvatarFallback>
       </Avatar>
@@ -27,6 +39,16 @@ function MemberCard({ member }: MemberCardProps) {
           </h3>
         </div>
         <div className="flex items-center gap-2 mt-1">
+          <Badge
+            variant="outline"
+            className={`text-xs transition-all duration-300 ${
+              member.type === 'patient'
+                ? 'bg-blue-50 text-blue-700 border-none'
+                : 'bg-purple-50 text-purple-700 border-none'
+            }`}
+          >
+            {member.type === 'patient' ? '아동' : '부모'}
+          </Badge>
           {member.status && (
             <Badge
               variant="secondary"
