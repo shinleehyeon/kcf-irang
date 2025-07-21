@@ -178,7 +178,7 @@ export function PatientManagement() {
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
+    <div className="flex flex-1 flex-col gap-6 p-6">
       <div className="flex flex-col gap-4">
         <div className="flex items-baseline gap-1">
           <h1 className="text-3xl font-bold">환아 정보 관리</h1>
