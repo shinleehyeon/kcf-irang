@@ -10,12 +10,15 @@ RUN apt-get update && apt-get install -y \
 # 작업 디렉토리 설정
 WORKDIR /app
 
-# pyproject.toml 복사 (캐시 최적화를 위해)
-COPY pyproject.toml ./
-
-# pip 업그레이드 및 의존성 설치
+# pip 업그레이드 및 의존성 직접 설치
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir .
+    pip install --no-cache-dir \
+    "fastapi>=0.116.0,<0.117.0" \
+    "openai>=1.95.0,<2.0.0" \
+    "python-dotenv>=1.1.1,<2.0.0" \
+    "uvicorn[standard]>=0.35.0,<0.36.0" \
+    "snowflake-id>=1.0.2,<2.0.0" \
+    "kagglehub>=0.3.12,<0.4.0"
 
 # 애플리케이션 소스 코드 복사
 COPY . .
