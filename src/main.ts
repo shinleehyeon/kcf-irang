@@ -61,8 +61,8 @@ async function SwaggerBootstrap(
     explorer: true,
     yamlDocumentUrl: 'api-docs/yaml',
     customCss: swaggerTheme,
-    customfavIcon: 'https://s3.juany.dev/pkg/imgs/sigmd/favicon.png',
-    customSiteTitle: 'NestJs API Swagger',
+    customfavIcon: 'https://s3.juany.dev/pkg/imgs/maum-irang/big-text.png',
+    customSiteTitle: 'IRANG API Swagger',
   });
 }
 
