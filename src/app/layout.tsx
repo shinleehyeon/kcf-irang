@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
-import { AppSidebar } from '@/widgets/sidebar';
-import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
+import ClientLayout from './client-layout';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -18,10 +17,7 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body className={inter.className}>
-        <SidebarProvider defaultOpen={true}>
-          <AppSidebar />
-          <SidebarInset>{children}</SidebarInset>
-        </SidebarProvider>
+        <ClientLayout>{children}</ClientLayout>
       </body>
     </html>
   );
