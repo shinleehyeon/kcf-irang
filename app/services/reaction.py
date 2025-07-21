@@ -3,6 +3,7 @@ from typing import Any, Dict, AsyncGenerator, Optional
 from schemas.reaction import ScenarioResponse
 from utils.logger import Logger
 from utils.ai.conversation import ConversationHandler
+from unicodedata import name
 
 logger = Logger()
 
@@ -28,9 +29,9 @@ class ReactionService:
         except Exception as e:
             return ScenarioResponse(status="error", code=400, message=str(e))
 
-    def create_conversation_session(self, scenario_id: int) -> Dict[str, Any]:
+    def create_conversation_session(self, scenario_id: int, name: str) -> Dict[str, Any]:
         try:
-            result_scenario_id = self.conversation_handler.create_session(scenario_id)
+            result_scenario_id = self.conversation_handler.create_session(scenario_id, name)
             session_info = self.conversation_handler.get_session_info(result_scenario_id)
             opening_line = self.conversation_handler.get_opening_line(result_scenario_id)
 

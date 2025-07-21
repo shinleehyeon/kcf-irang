@@ -3,6 +3,7 @@ from typing import Dict
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, HTTPException
 from services.reaction import ReactionService
 from schemas.reaction import ScenarioResponse, ConversationSessionRequest, ConversationSessionResponse, SessionInfoResponse
+from unicodedata import name
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -25,12 +26,15 @@ async def create_conversation_session(request: ConversationSessionRequest):
     else:
         raise HTTPException(status_code=400, detail=result["message"])
 
-@router.websocket("/ws/conversation/{scenario_id}")
-async def websocket_conversation(websocket: WebSocket, scenario_id: int):
+@router.websocket("/ws/conversation")
+async def websocket_conversation(websocket: WebSocket): # 시나리오 ID 제거
     try:
         await websocket.accept()
+        cookies = websocket.cookies
+        scenario_id = cookies.get("scenario_id")
+        name = cookies.get("name", "사용자")
 
-        result = reaction_service.create_conversation_session(scenario_id)
+        result = reaction_service.create_conversation_session(scenario_id, name)
         if result["status"] != "success":
             await websocket.send_json({
                 "type": "error",

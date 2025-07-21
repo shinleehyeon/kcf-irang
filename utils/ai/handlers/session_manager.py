@@ -23,10 +23,9 @@ class SessionManager:
         self.sessions: Dict[str, ConversationSession] = {}
         self.silence_threshold = 0.8  # 0.8초로 단축
 
-    def create_session(self, scenario_id: int) -> str:
+    def create_session(self, scenario_id: int, user_name: str) -> str:
         session_id = str(uuid.uuid4())
         scenario_data = self._get_scenario_data(scenario_id)
-        user_name = self._get_user_name(scenario_id)
 
         session = ConversationSession(
             session_id=session_id,
