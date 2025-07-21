@@ -1,1 +1,1 @@
-export { PatientList } from './ui/patient-list'; 
+export { PatientList } from './ui/patient-list';

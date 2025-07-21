@@ -104,8 +104,10 @@ export function AppSidebar() {
 
         {sidebarData.navSecondary.map((section) => (
           <SidebarGroup key={section.title}>
-            <SidebarGroupLabel 
-              className={section.title === '기타' ? 'text-xs text-muted-foreground' : ''}
+            <SidebarGroupLabel
+              className={
+                section.title === '기타' ? 'text-xs text-muted-foreground' : ''
+              }
             >
               {section.title}
             </SidebarGroupLabel>

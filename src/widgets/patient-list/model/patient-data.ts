@@ -317,4 +317,4 @@ export const patientDetailsData: Record<string, PatientDetail> = {
       { month: '12월', accuracy: 81, score: 83, sessionsCount: 6 },
     ],
   },
-}; 
+};
