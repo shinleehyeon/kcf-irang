@@ -102,19 +102,23 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup>
-          <SidebarGroupLabel>훈련 상세</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {sidebarData.navSecondary.map((item) => (
-                <SidebarMenuItem key={item.title}>
+        {sidebarData.navSecondary.map((section) => (
+          <SidebarGroup key={section.title}>
+            <SidebarGroupLabel 
+              className={section.title === '기타' ? 'text-xs text-muted-foreground' : ''}
+            >
+              {section.title}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
                   <SidebarMenuButton className="cursor-default hover:bg-transparent">
-                    <item.icon />
-                    <span>{item.title}</span>
+                    <section.icon />
+                    <span>{section.title}</span>
                   </SidebarMenuButton>
-                  {item.items?.length ? (
+                  {section.items?.length ? (
                     <SidebarMenuSub>
-                      {item.items.map((subItem) => (
+                      {section.items.map((subItem) => (
                         <SidebarMenuSubItem key={subItem.title}>
                           <SidebarMenuSubButton
                             asChild
@@ -129,10 +133,10 @@ export function AppSidebar() {
                     </SidebarMenuSub>
                   ) : null}
                 </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>

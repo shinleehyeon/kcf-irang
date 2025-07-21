@@ -1,4 +1,4 @@
-import { Home, Users, FileText } from 'lucide-react';
+import { Home, Users, FileText, Settings } from 'lucide-react';
 
 export const sidebarData = {
   home: {
@@ -37,9 +37,20 @@ export const sidebarData = {
           title: '단계별 요약',
           url: '/training/steps',
         },
+      ],
+    },
+    {
+      title: '기타',
+      url: '/misc',
+      icon: Settings,
+      items: [
         {
-          title: '훈련 내용 상세',
-          url: '/training/details',
+          title: '공지사항',
+          url: '/misc/notices',
+        },
+        {
+          title: '알림발송',
+          url: '/misc/notifications',
         },
       ],
     },
