@@ -6,16 +6,18 @@ import {
   IsOptional,
   Min,
   Max,
+  IsNotEmpty,
 } from 'class-validator';
 
-export class StartSessionDto {
+export class StartReactionSessionDto {
   @ApiProperty({
-    description: '아동 ID',
+    description: '아동 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
+  @IsNotEmpty()
   @IsUUID()
-  childId: string;
+  childUuid: string;
 }
 
 export class StartSessionResponseDto {
@@ -38,22 +40,26 @@ export class StartSessionResponseDto {
   startTime: Date;
 }
 
-export class EndSessionDto {
+export class EndReactionSessionDto {
   @ApiProperty({
-    description: '아동 ID',
+    required: true,
+    description: '아동 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
+  @IsNotEmpty()
   @IsUUID()
-  childId: string;
+  childUuid: string;
 
   @ApiProperty({
-    description: '세션 ID',
+    required: true,
+    description: '세션 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
+  @IsNotEmpty()
   @IsUUID()
-  sessionId: string;
+  sessionUuid: string;
 }
 
 export class EndSessionResponseDto {
@@ -76,22 +82,22 @@ export class EndSessionResponseDto {
   endTime: Date;
 }
 
-export class PutSessionDataDto {
+export class PutReactionSessionDataDto {
   @ApiProperty({
-    description: '아동 ID',
+    description: '아동 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
   @IsUUID()
-  childId: string;
+  childUuid: string;
 
   @ApiProperty({
-    description: '세션 ID',
+    description: '세션 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
   @IsUUID()
-  sessionId: string;
+  sessionUuid: string;
 
   @ApiProperty({
     description: '총 점수',

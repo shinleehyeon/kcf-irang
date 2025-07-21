@@ -45,30 +45,38 @@ export class GetScenariosResponseDto {
 
 export class DeleteScenarioDto {
   @ApiProperty({
-    description: '아동 ID',
+    description: '아동 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
   @IsUUID()
-  childId: string;
+  childUuid: string;
+
+  @ApiProperty({
+    description: '시나리오 UUID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  @IsString()
+  @IsUUID()
+  scenarioUuid: string;
 }
 
 export class LinkVoiceUrlDto {
   @ApiProperty({
-    description: '아동 ID',
+    description: '아동 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
   @IsUUID()
-  childId: string;
+  childUuid: string;
 
   @ApiProperty({
-    description: '시나리오 ID',
+    description: '시나리오 UUID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
   @IsUUID()
-  scenarioId: string;
+  scenarioUuid: string;
 
   @ApiProperty({
     description: '음성 파일 URL',

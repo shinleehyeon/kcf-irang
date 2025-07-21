@@ -43,14 +43,14 @@ export class ReactionService {
     };
   }
 
-  async getScenarios(childId: string) {
-    await this.findChildByUuid(childId);
+  async getScenarios(childUuid: string) {
+    await this.findChildByUuid(childUuid);
 
     const scenarios = await this.reactionScenarioModel.findAll({
       include: [
         {
           model: ReactionSession,
-          where: { childId },
+          where: { childId: childUuid },
           attributes: [],
         },
       ],
