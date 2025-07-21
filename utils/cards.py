@@ -117,7 +117,6 @@ class CardLoader:
         if os.path.exists(json_path):
             json_handler = JsonHandler(json_path)
             data = json_handler.read()
-            print(f"\n=== Sample from cards.json (first 3 entries) ===")
             for i, entry in enumerate(data[:3]):
                 print(f"Entry {i+1}: {entry}")
 

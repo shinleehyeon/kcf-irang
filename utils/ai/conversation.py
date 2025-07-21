@@ -18,8 +18,8 @@ class ConversationHandler:
         self.tts_handler = TTSHandler()
         self.session_transcripts = {}  # 세션별 최근 STT 결과 저장
 
-    def create_session(self, scenario_id: int) -> int:
-        session_id = self.session_manager.create_session(scenario_id)
+    def create_session(self, scenario_id: int, user_name: str) -> int:
+        session_id = self.session_manager.create_session(scenario_id, user_name)
         self.session_transcripts[scenario_id] = {
             "last_transcript": "",
             "stable_count": 0,
@@ -28,8 +28,8 @@ class ConversationHandler:
         }
         return scenario_id
 
-    def create_session(self, scenario_id: int) -> str:
-        return self.session_manager.create_session(scenario_id)
+    def create_session(self, scenario_id: int, user_name: str) -> str:
+        return self.session_manager.create_session(scenario_id, user_name)
 
     async def process_audio_chunk(self, scenario_id: str, audio_data: bytes) -> Dict[str, Any]:
         try:
