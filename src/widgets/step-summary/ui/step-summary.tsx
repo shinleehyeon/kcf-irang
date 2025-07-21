@@ -128,6 +128,17 @@ export function StepSummary() {
     }
   };
 
+  const getGuardianName = (patientId: string) => {
+    const guardianMap: { [key: string]: string } = {
+      'P001': '김부모',
+      'P002': '박부모', 
+      'P003': '최부모',
+      'P004': '홍부모',
+      'P005': '정부모',
+    };
+    return guardianMap[patientId] || '보호자';
+  };
+
   const allPatients = getAllPatients();
   const stepData = getCurrentStepData();
   const stepStats = getCurrentStepStats();
@@ -157,7 +168,9 @@ export function StepSummary() {
           </div>
         </header>
 
-        <div className="p-6 space-y-6">
+        <div className="space-y-6">
+          <h1 className="text-3xl font-bold">단계별 요약</h1>
+          
           <div className="flex items-center gap-4">
             <Button
               variant="outline"
@@ -167,7 +180,6 @@ export function StepSummary() {
               <ArrowLeft className="w-4 h-4" />
               목록으로 돌아가기
             </Button>
-            <h1 className="text-3xl font-bold">단계별 요약</h1>
           </div>
 
           <div className="flex gap-2">
@@ -255,6 +267,7 @@ export function StepSummary() {
                     <TableHead>단계</TableHead>
                     <TableHead>날짜/시간</TableHead>
                     <TableHead>환아명</TableHead>
+                    <TableHead>보호자</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -287,6 +300,11 @@ export function StepSummary() {
                             {selectedPatient.patientName}
                           </h3>
                         </div>
+                      </TableCell>
+                      <TableCell>
+                        <span className="text-sm font-medium">
+                          {getGuardianName(selectedPatient.patientId)}
+                        </span>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -323,13 +341,12 @@ export function StepSummary() {
         </div>
       </header>
 
-      <div className="p-6 space-y-6">
-        <div className="space-y-4">
-          <h1 className="text-3xl font-bold">환아 선택</h1>
-          <div className="relative max-w-md">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="환아 검색" className="pl-10" />
-          </div>
+      <div className="space-y-6">
+        <h1 className="text-3xl font-bold">환아 선택</h1>
+        
+        <div className="relative max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input placeholder="환아 검색" className="pl-10" />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -356,11 +373,11 @@ export function StepSummary() {
                     variant="outline"
                     className={`text-xs transition-all duration-300 ${getStepColor(patient.currentStep)} border-none`}
                   >
-                    {patient.currentStep}단계
+                    아동
                   </Badge>
                   <div className="flex items-center gap-1 text-xs text-muted-foreground transition-colors duration-300">
                     <User className="h-3 w-3 transition-colors duration-300" />
-                    <span>{patient.stepData.length}개 단계</span>
+                    <span>보호자 : {getGuardianName(patient.patientId)}</span>
                   </div>
                   <div className="flex items-center gap-1 text-xs text-muted-foreground transition-colors duration-300">
                     <Clock className="h-3 w-3 transition-colors duration-300" />

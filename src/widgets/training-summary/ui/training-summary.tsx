@@ -146,6 +146,7 @@ export function TrainingSummary() {
 
   return (
     <div className="space-y-6">
+      <h1 className="text-3xl font-bold">환아 상세 정보</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
           <CardHeader className="flex flex-row items-center text-muted-foreground justify-between space-y-0 pb-2">

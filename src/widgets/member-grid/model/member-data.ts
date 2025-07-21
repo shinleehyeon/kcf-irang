@@ -82,7 +82,7 @@ export const guardianData: Guardian[] = [
   },
   {
     id: 102,
-    name: '홍어머니',
+    name: '홍부모',
     guardianId: 'guardian002',
     phone: '010-3333-4444',
     address: '서울시 송파구 잠실동',

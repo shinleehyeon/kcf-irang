@@ -125,7 +125,7 @@ export function PatientList() {
         </div>
       </header>
 
-      <div className="p-6 space-y-6">
+      <div className="space-y-6">
         <div className="space-y-4">
           <h1 className="text-3xl font-bold">환아 상세 정보</h1>
           <div className="relative max-w-md">
