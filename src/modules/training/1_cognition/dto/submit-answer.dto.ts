@@ -11,14 +11,6 @@ export class SubmitAnswerDto {
   quizId: string;
 
   @ApiProperty({
-    description: '아동 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @IsString()
-  @IsUUID()
-  childId: string;
-
-  @ApiProperty({
     description: '선택한 옵션의 인덱스',
     example: 2,
     minimum: 0,

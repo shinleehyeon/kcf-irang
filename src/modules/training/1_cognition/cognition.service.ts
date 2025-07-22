@@ -49,8 +49,8 @@ export class CognitionService {
     ];
   }
 
-  async createSession(childUuid: string) {
-    const child = await this.findChildByUuid(childUuid);
+  async createSession(childId: string) {
+    const child = await this.findChildById(childId);
     await this.cleanupOrphanedAttempt(child.uuid);
 
     const attempt = await this.emotionQuizAttemptModel.create({
@@ -97,12 +97,7 @@ export class CognitionService {
     };
   }
 
-  async submitQuizAnswer(
-    childId: string,
-    quizId: string,
-    selectedIndex: number,
-  ) {
-    await this.findChildByUuid(childId);
+  async submitQuizAnswer(quizId: string, selectedIndex: number) {
     const quiz = await this.findQuizByUuid(quizId);
 
     // 해당 attempt가 종료되었는지 확인
@@ -134,8 +129,7 @@ export class CognitionService {
     };
   }
 
-  async getSessionResult(childId: string, sessionId: string) {
-    await this.findChildByUuid(childId);
+  async getSessionResult(sessionId: string) {
     const attempt = await this.findAttemptWithQuizzes(sessionId);
 
     return {
@@ -151,9 +145,9 @@ export class CognitionService {
     };
   }
 
-  private async findChildByUuid(childId: string): Promise<Child> {
+  private async findChildById(childId: string): Promise<Child> {
     const child = await this.childModel.findOne({
-      where: { uuid: childId },
+      where: { userId: childId },
     });
     if (!child) {
       throw new BadRequestException('Child not found');

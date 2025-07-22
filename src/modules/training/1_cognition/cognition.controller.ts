@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, Param } from '@nestjs/common';
+import { Controller, Post, Get, Body, Param, Req } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -15,20 +15,19 @@ import {
   SubmitAnswerResponseDto,
 } from './dto/submit-answer.dto';
 import { SessionResultResponseDto } from './dto/get-result.dto';
+import { Request } from 'express';
 
 @ApiTags('[Training] 1 - Cognition')
 @Controller('training/cognition')
 export class CognitionController {
   constructor(private readonly cognitionService: CognitionService) {}
 
-  @Post('sessions/:childUuid')
+  @Post('sessions')
   @ApiOperation({ summary: '감정 인식 훈련 세션 시작' })
   @ApiOkResponse({ type: SessionStartResponseDto })
   @ApiResponse({ status: 400, description: '잘못된 요청입니다.' })
-  async createSession(
-    @Param('childUuid') childUuid: string,
-  ): Promise<SessionStartResponseDto> {
-    return this.cognitionService.createSession(childUuid);
+  async createSession(@Req() req: Request): Promise<SessionStartResponseDto> {
+    return this.cognitionService.createSession(req.cookies.id);
   }
 
   @Post('attempts/quizzes/:attemptUuid')
@@ -55,22 +54,16 @@ export class CognitionController {
     @Body() submitAnswerDto: SubmitAnswerDto,
   ): Promise<SubmitAnswerResponseDto> {
     return this.cognitionService.submitQuizAnswer(
-      submitAnswerDto.childId,
       submitAnswerDto.quizId,
       submitAnswerDto.selectedIndex,
     );
   }
 
-  @Get('attempts/result/:attemptId/:childId')
+  @Get('attempts/result/:attemptId')
   @ApiOperation({ summary: '세션 결과 조회' })
   @ApiParam({
     name: 'attemptId',
     description: '시도 ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @ApiParam({
-    name: 'childId',
-    description: '아동 ID',
     example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @ApiOkResponse({ type: SessionResultResponseDto })
@@ -78,8 +71,7 @@ export class CognitionController {
   @ApiResponse({ status: 404, description: '세션을 찾을 수 없습니다.' })
   async getSessionResult(
     @Param('attemptId') attemptId: string,
-    @Param('childId') childId: string,
   ): Promise<SessionResultResponseDto> {
-    return this.cognitionService.getSessionResult(childId, attemptId);
+    return this.cognitionService.getSessionResult(attemptId);
   }
 }
