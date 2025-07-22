@@ -24,4 +24,10 @@ export class QuizResponseDto {
     example: ['happy', 'sad', 'angry', 'surprised'],
   })
   options: string[];
+
+  @ApiProperty({
+    description: '정답 인덱스',
+    example: 0,
+  })
+  correctIndex: number;
 }

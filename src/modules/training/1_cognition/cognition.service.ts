@@ -94,6 +94,7 @@ export class CognitionService {
       imageUrl: quiz.quizImageUrl,
       title: quiz.title,
       options: quiz.options,
+      correctIndex: quiz.correctIndex
     };
   }
 
