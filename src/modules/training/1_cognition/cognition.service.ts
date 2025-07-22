@@ -371,6 +371,7 @@ export class CognitionService {
       quizId: quiz.uuid,
       isCorrect: quiz.isCorrect,
       selectedOption: quiz.selectedOption,
+      imageUrl: quiz.quizImageUrl,
       correctOption: quiz.options[quiz.correctIndex],
       timeTakenSeconds: quiz.timeTakenSeconds,
       answeredAt: quiz.answeredAt,

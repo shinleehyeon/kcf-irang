@@ -65,6 +65,12 @@ export class QuizResultDto {
     example: '2024-01-01T00:00:00.000Z',
   })
   answeredAt: Date;
+
+  @ApiProperty({
+    description: '이미지 URL',
+    example: 'https://example.com/image.jpg',
+  })
+  imageUrl: string;
 }
 
 export class SessionResultResponseDto {
