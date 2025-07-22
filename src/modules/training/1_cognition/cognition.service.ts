@@ -10,7 +10,7 @@ import { InjectModel } from '@nestjs/sequelize';
 import { EmotionQuizAttempt } from 'src/shared/entities/training/1_cognition/attempt.entity';
 import { EmotionQuiz } from 'src/shared/entities/training/1_cognition/quiz.entity';
 import { Child } from 'src/shared/entities/users/child.entity';
-import { Sentiment } from 'src/shared/enums/sentiments.enum';
+import { Sentiment, SentimentName } from 'src/shared/enums/sentiments.enum';
 import * as AWS from 'aws-sdk';
 
 @Injectable()
@@ -82,7 +82,7 @@ export class CognitionService {
       title: '주어진 얼굴을 보고 감정을 맞춰보세요!',
       options: options,
       correctIndex: options.indexOf(
-        Sentiment[`${quizData.label}`.toUpperCase()],
+        SentimentName[`${quizData.label}`.toUpperCase()],
       ),
       loadedAt: new Date(),
     });
@@ -256,8 +256,8 @@ export class CognitionService {
   }
 
   private generateQuizOptions(correctLabel: string): string[] {
-    const correctAnswer = Sentiment[`${correctLabel}`.toUpperCase()];
-    const allSentiments = Object.values(Sentiment);
+    const correctAnswer = SentimentName[`${correctLabel}`.toUpperCase()];
+    const allSentiments = Object.values(SentimentName);
     const availableSentiments = allSentiments.filter(
       (sentiment) => sentiment !== correctAnswer,
     );
@@ -325,7 +325,7 @@ export class CognitionService {
 
     await attempt.reload();
 
-    if (attempt.correctAnswers < 10) {
+    if (attempt.correctAnswers < 3) {
       return { isEnded: false };
     }
 

@@ -9,4 +9,15 @@ export enum Sentiment {
   // NEUTRAL = 'neutral', // 중립
 }
 
+export enum SentimentName {
+  ANGER = '화남',
+  CONTEMPT = '경멸',
+  DISGUST = '역겨움',
+  FEAR = '두려움',
+  HAPPY = '기쁨',
+  SAD = '슬픔',
+  SURPRISED = '놀람',
+  NEUTRAL = '중립',
+}
+
 export type SentimentType = Sentiment;
