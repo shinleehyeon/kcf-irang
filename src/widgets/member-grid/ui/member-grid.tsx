@@ -50,10 +50,12 @@ const convertApiPatientToMember = (apiPatient: ApiPatient): Member => {
     id: parseInt(apiPatient.uuid) || Math.random(),
     name: apiPatient.name,
     status: apiPatient.trainStatus === 'active' ? '활성' : '비활성',
-    statusColor: apiPatient.trainStatus === 'active' ? 'bg-green-500' : 'bg-gray-500',
+    statusColor:
+      apiPatient.trainStatus === 'active' ? 'bg-green-500' : 'bg-gray-500',
     age: `${age}세`,
-    lastSeen: apiPatient.lastTrainingTime ? 
-      getTimeAgo(new Date(apiPatient.lastTrainingTime)) : '기록 없음',
+    lastSeen: apiPatient.lastTrainingTime
+      ? getTimeAgo(new Date(apiPatient.lastTrainingTime))
+      : '기록 없음',
     type: 'patient' as const,
   };
 };
@@ -151,18 +153,21 @@ export function MemberGrid({ members: propMembers }: MemberGridProps) {
     try {
       setIsLoading(true);
       console.log('Member Grid - 환아 목록 API 호출 시작');
-      
-      const response = await fetch('https://api2.irang.us/users/child/all/1/20', {
-        method: 'GET',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-      });
-      
+
+      const response = await fetch(
+        'https://api2.irang.us/users/child/all/1/20',
+        {
+          method: 'GET',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+        }
+      );
+
       console.log('Member Grid - API 응답 상태:', response.status);
-      
+
       if (!response.ok) {
         if (response.status === 401) {
           console.log('Member Grid - 인증 필요, 기본 데이터 사용');
@@ -173,15 +178,14 @@ export function MemberGrid({ members: propMembers }: MemberGridProps) {
         }
         throw new Error(`API 호출 실패: ${response.status}`);
       }
-      
+
       const data: ApiResponse = await response.json();
       console.log('Member Grid - API 응답 데이터:', data);
-      
+
       const convertedMembers = data.items.map(convertApiPatientToMember);
       console.log('Member Grid - 변환된 멤버 데이터:', convertedMembers);
-      
+
       setMembers(convertedMembers);
-      
     } catch (error) {
       console.error('Member Grid - 데이터 로딩 오류:', error);
       setMembers(propMembers || memberData);

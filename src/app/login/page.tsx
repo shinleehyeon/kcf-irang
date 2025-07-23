@@ -27,7 +27,7 @@ export default function LoginPage() {
     const clearCookie = (name: string) => {
       document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
     };
-    
+
     clearCookie('id');
     clearCookie('name');
     clearCookie('role');
@@ -97,12 +97,12 @@ export default function LoginPage() {
         setCookie('id', result.id);
         console.log('쿠키에 id 저장:', result.id);
       }
-      
+
       if (result.name) {
         setCookie('name', result.name);
         console.log('쿠키에 name 저장:', result.name);
       }
-      
+
       if (result.role) {
         setCookie('role', result.role);
         console.log('쿠키에 role 저장:', result.role);
@@ -127,11 +127,11 @@ export default function LoginPage() {
         // localStorage에 토큰 저장
         localStorage.setItem('authToken', token);
         console.log('localStorage에 토큰 저장됨:', token);
-        
+
         // 쿠키에도 토큰 저장
         setCookie('token', token);
         console.log('쿠키에 토큰 저장됨:', token);
-        
+
         console.log('localStorage 확인:', localStorage.getItem('authToken'));
       } else {
         console.warn('토큰을 찾을 수 없습니다. 응답:', result);

@@ -71,16 +71,18 @@ const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
     age: `${age}세`,
     status: apiPatient.trainStatus === 'active' ? '활성' : '비활성',
     diagnosis: apiPatient.note || '진단 정보 없음',
-    lastSession: apiPatient.lastTrainingTime ? 
-      new Date(apiPatient.lastTrainingTime).toLocaleDateString() : '기록 없음',
-    currentStep: parseInt(apiPatient.currentTrainingStage) as 1 | 2 | 3 || 1,
+    lastSession: apiPatient.lastTrainingTime
+      ? new Date(apiPatient.lastTrainingTime).toLocaleDateString()
+      : '기록 없음',
+    currentStep: (parseInt(apiPatient.currentTrainingStage) as 1 | 2 | 3) || 1,
     guardian: apiPatient.parent?.name || '보호자 정보 없음',
     phone: apiPatient.parent?.phone || '연락처 없음',
     address: '주소 정보 없음',
     birthDate: apiPatient.birth,
-    registrationDate: apiPatient.createdAt ? 
-      new Date(apiPatient.createdAt).toLocaleDateString() : '등록일 없음',
-    notes: apiPatient.note
+    registrationDate: apiPatient.createdAt
+      ? new Date(apiPatient.createdAt).toLocaleDateString()
+      : '등록일 없음',
+    notes: apiPatient.note,
   };
 };
 
@@ -225,18 +227,21 @@ export function PatientManagement() {
     try {
       setIsLoading(true);
       console.log('Patient Management - 환아 목록 API 호출 시작');
-      
-      const response = await fetch('https://api2.irang.us/users/child/all/1/50', {
-        method: 'GET',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-      });
-      
+
+      const response = await fetch(
+        'https://api2.irang.us/users/child/all/1/50',
+        {
+          method: 'GET',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+        }
+      );
+
       console.log('Patient Management - API 응답 상태:', response.status);
-      
+
       if (!response.ok) {
         if (response.status === 401) {
           throw new Error('인증이 필요합니다. 로그인 후 다시 시도해주세요.');
@@ -246,15 +251,17 @@ export function PatientManagement() {
           throw new Error(`API 호출 실패: ${response.status}`);
         }
       }
-      
+
       const data: ApiResponse = await response.json();
       console.log('Patient Management - API 응답 데이터:', data);
-      
+
       const convertedPatients = data.items.map(convertApiPatientToPatient);
-      console.log('Patient Management - 변환된 환아 데이터:', convertedPatients);
-      
+      console.log(
+        'Patient Management - 변환된 환아 데이터:',
+        convertedPatients
+      );
+
       setPatients(convertedPatients);
-      
     } catch (error) {
       console.error('Patient Management - 환아 목록 로딩 오류:', error);
       if (error instanceof Error) {

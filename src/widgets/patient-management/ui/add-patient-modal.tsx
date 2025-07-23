@@ -123,7 +123,9 @@ export function AddPatientModal({
     }
 
     if (userRole !== 'doctor') {
-      toast.error(`환아 등록은 의료진만 가능합니다. 현재 role: ${userRole || 'undefined'}`);
+      toast.error(
+        `환아 등록은 의료진만 가능합니다. 현재 role: ${userRole || 'undefined'}`
+      );
       return;
     }
 
@@ -132,7 +134,7 @@ export function AddPatientModal({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json',
+          Accept: 'application/json',
         },
         credentials: 'include',
         body: JSON.stringify(formData),
@@ -143,7 +145,7 @@ export function AddPatientModal({
       if (!response.ok) {
         const errorText = await response.text();
         console.error('API 에러 응답:', errorText);
-        
+
         if (response.status === 401) {
           throw new Error('인증이 필요합니다. 로그인 후 다시 시도해주세요.');
         } else if (response.status === 403) {
@@ -155,14 +157,16 @@ export function AddPatientModal({
 
       const result = await response.json();
       console.log('API 성공 응답:', result);
-      
+
       toast.success('환아가 성공적으로 등록되었습니다!');
       onAdd(result);
       handleClose();
     } catch (error) {
       console.error('환아 등록 오류:', error);
       if (error instanceof TypeError && error.message.includes('fetch')) {
-        toast.error('네트워크 오류가 발생했습니다. 인터넷 연결을 확인해주세요.');
+        toast.error(
+          '네트워크 오류가 발생했습니다. 인터넷 연결을 확인해주세요.'
+        );
       } else if (error instanceof Error) {
         toast.error(error.message);
       } else {

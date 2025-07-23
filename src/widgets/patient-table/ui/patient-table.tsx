@@ -49,7 +49,6 @@ interface ApiResponse {
 }
 
 const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
-
   const birthYear = new Date(apiPatient.birth).getFullYear();
   const currentYear = new Date().getFullYear();
   const age = currentYear - birthYear;
@@ -60,16 +59,18 @@ const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
     age: `${age}세`,
     status: apiPatient.trainStatus === 'active' ? '활성' : '비활성',
     diagnosis: apiPatient.note || '진단 정보 없음',
-    lastSession: apiPatient.lastTrainingTime ? 
-      new Date(apiPatient.lastTrainingTime).toLocaleDateString() : '기록 없음',
-    currentStep: parseInt(apiPatient.currentTrainingStage) as 1 | 2 | 3 || 1,
+    lastSession: apiPatient.lastTrainingTime
+      ? new Date(apiPatient.lastTrainingTime).toLocaleDateString()
+      : '기록 없음',
+    currentStep: (parseInt(apiPatient.currentTrainingStage) as 1 | 2 | 3) || 1,
     guardian: apiPatient.parent?.name || '보호자 정보 없음',
     phone: apiPatient.parent?.phone || '연락처 없음',
-    address: '주소 정보 없음', 
+    address: '주소 정보 없음',
     birthDate: apiPatient.birth,
-    registrationDate: apiPatient.createdAt ? 
-      new Date(apiPatient.createdAt).toLocaleDateString() : '등록일 없음',
-    notes: apiPatient.note
+    registrationDate: apiPatient.createdAt
+      ? new Date(apiPatient.createdAt).toLocaleDateString()
+      : '등록일 없음',
+    notes: apiPatient.note,
   };
 };
 
@@ -109,18 +110,21 @@ export function PatientTable() {
     try {
       setIsLoading(true);
       console.log('환아 목록 API 호출 시작 (직접 백엔드 호출)');
-      
-      const response = await fetch('https://api2.irang.us/users/child/all/1/50', {
-        method: 'GET',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-      });
-      
+
+      const response = await fetch(
+        'https://api2.irang.us/users/child/all/1/50',
+        {
+          method: 'GET',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+        }
+      );
+
       console.log('API 응답 상태:', response.status);
-      
+
       if (!response.ok) {
         if (response.status === 401) {
           throw new Error('인증이 필요합니다. 로그인 후 다시 시도해주세요.');
@@ -130,15 +134,14 @@ export function PatientTable() {
           throw new Error(`API 호출 실패: ${response.status}`);
         }
       }
-      
+
       const data: ApiResponse = await response.json();
       console.log('API 응답 데이터:', data);
-      
+
       const convertedPatients = data.items.map(convertApiPatientToPatient);
       console.log('변환된 환아 데이터:', convertedPatients);
-      
+
       setPatients(convertedPatients);
-      
     } catch (error) {
       console.error('환아 목록 로딩 오류:', error);
       if (error instanceof Error) {
