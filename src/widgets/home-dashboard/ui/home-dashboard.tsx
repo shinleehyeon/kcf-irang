@@ -15,12 +15,79 @@ import {
   AddPatientModal,
   AddGuardianModal,
 } from '@/widgets/patient-management';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   memberData,
   guardianData,
 } from '@/widgets/member-grid/model/member-data';
 import { toast } from 'sonner';
+
+interface ApiPatient {
+  uuid: string;
+  parentId: string;
+  parent: {
+    uuid: string;
+    id: string;
+    name: string;
+    role: string;
+    phone: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+  userId: string;
+  name: string;
+  birth: string;
+  gender: string;
+  trainStatus: string;
+  currentTrainingStage: string;
+  lastTrainingTime: string;
+  trainingStartDate: string;
+  trainingStopDate: string;
+  trainingEndDate: string;
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface ApiResponse {
+  items: ApiPatient[];
+  totalCount: number;
+  currentPage: number;
+  totalPages: number;
+}
+
+const convertApiPatientToMember = (apiPatient: ApiPatient): Member => {
+  const birthYear = new Date(apiPatient.birth).getFullYear();
+  const currentYear = new Date().getFullYear();
+  const age = currentYear - birthYear;
+
+  return {
+    id: parseInt(apiPatient.uuid) || Math.random(),
+    name: apiPatient.name,
+    status: apiPatient.trainStatus === 'active' ? '활성' : '비활성',
+    statusColor: apiPatient.trainStatus === 'active' ? 'bg-green-500' : 'bg-gray-500',
+    age: `${age}세`,
+    lastSeen: apiPatient.lastTrainingTime ? 
+      getTimeAgo(new Date(apiPatient.lastTrainingTime)) : '기록 없음',
+    type: 'patient' as const,
+  };
+};
+
+const getTimeAgo = (date: Date): string => {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / (1000 * 60));
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffMins < 60) {
+    return diffMins <= 0 ? '활동중' : `${diffMins}분 전`;
+  } else if (diffHours < 24) {
+    return `${diffHours}시간 전`;
+  } else {
+    return `${diffDays}일 전`;
+  }
+};
 
 export function HomeDashboard() {
   const [isPatientModalOpen, setIsPatientModalOpen] = useState(false);
@@ -28,6 +95,48 @@ export function HomeDashboard() {
   const [members, setMembers] = useState<Member[]>(memberData);
   const [guardians, setGuardians] = useState<Guardian[]>(guardianData);
   const [filter, setFilter] = useState<'all' | 'patient' | 'guardian'>('all');
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchPatients = async () => {
+    try {
+      setIsLoading(true);
+      console.log('Home Dashboard - 환아 목록 API 호출 시작');
+      
+      const response = await fetch('https://api2.irang.us/users/child/all/1/50', {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+      });
+      
+      console.log('Home Dashboard - API 응답 상태:', response.status);
+      
+      if (!response.ok) {
+        console.log('Home Dashboard - API 실패, 기본 데이터 사용');
+        throw new Error(`API 호출 실패: ${response.status}`);
+      }
+      
+      const data: ApiResponse = await response.json();
+      console.log('Home Dashboard - API 응답 데이터:', data);
+      
+      const convertedMembers = data.items.map(convertApiPatientToMember);
+      console.log('Home Dashboard - 변환된 멤버 데이터:', convertedMembers);
+      
+      setMembers([...convertedMembers, ...memberData.filter(m => m.type === 'guardian')]);
+      
+    } catch (error) {
+      console.error('Home Dashboard - 데이터 로딩 오류:', error);
+      setMembers(memberData);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPatients();
+  }, []);
 
   const filteredMembers =
     filter === 'all'
@@ -67,19 +176,37 @@ export function HomeDashboard() {
   };
 
   const handlePatientAdd = (newPatient: {
+    uuid: string;
+    parentId: string;
+    parent: {
+      uuid: string;
+      id: string;
+      name: string;
+      role: string;
+      phone: string;
+      createdAt: string;
+      updatedAt: string;
+    };
+    userId: string;
     name: string;
-    guardian: string;
-    phone: string;
-    address: string;
-    birthDate: string;
-    diagnosis: string;
+    birth: string;
+    gender: string;
+    trainStatus: string;
+    currentTrainingStage: string;
+    lastTrainingTime: string;
+    trainingStartDate: string;
+    trainingStopDate: string;
+    trainingEndDate: string;
+    note: string;
+    createdAt: string;
+    updatedAt: string;
   }) => {
     const newMember: Member = {
-      id: Date.now(),
+      id: parseInt(newPatient.uuid) || Date.now(),
       name: newPatient.name,
       status: '활성',
       statusColor: 'bg-green-500',
-      age: calculateAge(newPatient.birthDate),
+      age: calculateAge(newPatient.birth),
       lastSeen: '방금 전',
       type: 'patient',
     };
@@ -149,7 +276,7 @@ export function HomeDashboard() {
                 setFilter(value)
               }
             >
-              <SelectTrigger className="w-25">
+              <SelectTrigger className="w-30">
                 <SlidersHorizontal className="w-2 h-4" />
                 <SelectValue placeholder="필터 선택" />
               </SelectTrigger>
@@ -183,7 +310,23 @@ export function HomeDashboard() {
             </div>
           </div>
 
-          <MemberGrid members={filteredMembers} />
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="p-4 rounded-lg border animate-pulse">
+                  <div className="flex items-center gap-3">
+                    <div className="h-12 w-12 bg-gray-200 rounded-full"></div>
+                    <div className="flex-1">
+                      <div className="h-4 bg-gray-200 rounded mb-2"></div>
+                      <div className="h-3 bg-gray-200 rounded w-20"></div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <MemberGrid members={filteredMembers} />
+          )}
         </div>
       </div>
 
