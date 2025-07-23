@@ -1,4 +1,5 @@
 'use client';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -17,13 +18,71 @@ import {
   Table,
   Edit,
 } from 'lucide-react';
-import { useState } from 'react';
 import {
   patientData,
   type Patient,
 } from '@/widgets/patient-table/model/patient-data';
 import { PatientTable } from '@/widgets/patient-table';
 import { EditPatientModal } from './edit-patient-modal';
+import { toast } from 'sonner';
+
+interface ApiPatient {
+  uuid: string;
+  parentId: string;
+  parent: {
+    uuid: string;
+    id: string;
+    name: string;
+    role: string;
+    phone: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+  userId: string;
+  name: string;
+  birth: string;
+  gender: string;
+  trainStatus: string;
+  currentTrainingStage: string;
+  lastTrainingTime: string;
+  trainingStartDate: string;
+  trainingStopDate: string;
+  trainingEndDate: string;
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface ApiResponse {
+  items: ApiPatient[];
+  totalCount: number;
+  currentPage: number;
+  totalPages: number;
+}
+
+const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
+  const birthYear = new Date(apiPatient.birth).getFullYear();
+  const currentYear = new Date().getFullYear();
+  const age = currentYear - birthYear;
+
+  return {
+    id: parseInt(apiPatient.uuid) || Math.random(),
+    name: apiPatient.name,
+    age: `${age}세`,
+    status: apiPatient.trainStatus === 'active' ? '활성' : '비활성',
+    diagnosis: apiPatient.note || '진단 정보 없음',
+    lastSession: apiPatient.lastTrainingTime ? 
+      new Date(apiPatient.lastTrainingTime).toLocaleDateString() : '기록 없음',
+    currentStep: parseInt(apiPatient.currentTrainingStage) as 1 | 2 | 3 || 1,
+    guardian: apiPatient.parent?.name || '보호자 정보 없음',
+    phone: apiPatient.parent?.phone || '연락처 없음',
+    address: '주소 정보 없음',
+    birthDate: apiPatient.birth,
+    registrationDate: apiPatient.createdAt ? 
+      new Date(apiPatient.createdAt).toLocaleDateString() : '등록일 없음',
+    notes: apiPatient.note
+  };
+};
 
 interface PatientCardProps {
   patient: Patient;
@@ -159,7 +218,58 @@ export function PatientManagement() {
   const [viewMode, setViewMode] = useState<'card' | 'table'>('table');
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [patients, setPatients] = useState(patientData);
+  const [patients, setPatients] = useState<Patient[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchPatients = async () => {
+    try {
+      setIsLoading(true);
+      console.log('Patient Management - 환아 목록 API 호출 시작');
+      
+      const response = await fetch('https://api2.irang.us/users/child/all/1/50', {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+      });
+      
+      console.log('Patient Management - API 응답 상태:', response.status);
+      
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('인증이 필요합니다. 로그인 후 다시 시도해주세요.');
+        } else if (response.status === 403) {
+          throw new Error('권한이 없습니다.');
+        } else {
+          throw new Error(`API 호출 실패: ${response.status}`);
+        }
+      }
+      
+      const data: ApiResponse = await response.json();
+      console.log('Patient Management - API 응답 데이터:', data);
+      
+      const convertedPatients = data.items.map(convertApiPatientToPatient);
+      console.log('Patient Management - 변환된 환아 데이터:', convertedPatients);
+      
+      setPatients(convertedPatients);
+      
+    } catch (error) {
+      console.error('Patient Management - 환아 목록 로딩 오류:', error);
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error('환아 목록을 불러오는데 실패했습니다.');
+      }
+      setPatients(patientData);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  useEffect(() => {
+    fetchPatients();
+  }, []);
 
   const handleEdit = (patient: Patient) => {
     setEditingPatient(patient);
@@ -218,6 +328,36 @@ export function PatientManagement() {
 
       {viewMode === 'table' ? (
         <PatientTable />
+      ) : isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {[...Array(6)].map((_, i) => (
+            <Card key={i} className="animate-pulse">
+              <CardHeader className="pb-3">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="h-12 w-12 bg-gray-200 rounded-full"></div>
+                    <div>
+                      <div className="h-5 bg-gray-200 rounded w-20 mb-2"></div>
+                      <div className="h-4 bg-gray-200 rounded w-32"></div>
+                    </div>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {[...Array(6)].map((_, j) => (
+                  <div key={j} className="flex items-center gap-2">
+                    <div className="h-4 w-4 bg-gray-200 rounded"></div>
+                    <div className="h-4 bg-gray-200 rounded flex-1"></div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : patients.length === 0 ? (
+        <div className="text-center py-12">
+          <p className="text-muted-foreground">등록된 환아가 없습니다.</p>
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {patients.map((patient) => (
