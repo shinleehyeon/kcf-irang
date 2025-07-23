@@ -6,6 +6,8 @@ export interface Member {
   age: string;
   lastSeen: string;
   type: 'patient' | 'guardian';
+  guardian?: string; 
+  phone?: string;
 }
 
 export interface Guardian {
@@ -29,6 +31,8 @@ export const memberData: Member[] = [
     age: '7세',
     lastSeen: '활동중',
     type: 'patient',
+    guardian: '김부모',
+    phone: '010-1234-5678',
   },
   {
     id: 2,
@@ -38,6 +42,8 @@ export const memberData: Member[] = [
     age: '5세',
     lastSeen: '1시간 전',
     type: 'patient',
+    guardian: '홍부모',
+    phone: '010-2345-6789',
   },
   {
     id: 3,
@@ -47,6 +53,8 @@ export const memberData: Member[] = [
     age: '8세',
     lastSeen: '1시간 전',
     type: 'patient',
+    guardian: '박부모',
+    phone: '010-3456-7890',
   },
   {
     id: 4,
@@ -56,6 +64,8 @@ export const memberData: Member[] = [
     age: '6세',
     lastSeen: '1시간 전',
     type: 'patient',
+    guardian: '최부모',
+    phone: '010-4567-8901',
   },
   {
     id: 5,
@@ -65,6 +75,8 @@ export const memberData: Member[] = [
     age: '9세',
     lastSeen: '1시간 전',
     type: 'patient',
+    guardian: '정부모',
+    phone: '010-5678-9012',
   },
 ];
 

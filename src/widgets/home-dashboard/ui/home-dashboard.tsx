@@ -61,15 +61,21 @@ const convertApiPatientToMember = (apiPatient: ApiPatient): Member => {
   const currentYear = new Date().getFullYear();
   const age = currentYear - birthYear;
 
+  console.log('Home Dashboard - API 응답 원본 데이터:', apiPatient);
+
   return {
     id: parseInt(apiPatient.uuid) || Math.random(),
     name: apiPatient.name,
     status: apiPatient.trainStatus === 'active' ? '활성' : '비활성',
     statusColor: apiPatient.trainStatus === 'active' ? 'bg-green-500' : 'bg-gray-500',
     age: `${age}세`,
-    lastSeen: apiPatient.lastTrainingTime ? 
-      getTimeAgo(new Date(apiPatient.lastTrainingTime)) : '기록 없음',
+    lastSeen: apiPatient.lastTrainingTime && apiPatient.lastTrainingTime !== 'null' ? 
+      getTimeAgo(new Date(apiPatient.lastTrainingTime)) : 
+      (apiPatient.trainingStartDate && apiPatient.trainingStartDate !== 'null' ?
+        getTimeAgo(new Date(apiPatient.trainingStartDate)) : '기록 없음'),
     type: 'patient' as const,
+    guardian: apiPatient.parent?.name || '보호자 정보 없음',
+    phone: apiPatient.parent?.phone || '연락처 없음',
   };
 };
 
@@ -137,7 +143,6 @@ export function HomeDashboard() {
   useEffect(() => {
     fetchPatients();
   }, []);
-
   const filteredMembers =
     filter === 'all'
       ? members

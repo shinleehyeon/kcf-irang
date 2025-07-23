@@ -53,15 +53,21 @@ const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
   const currentYear = new Date().getFullYear();
   const age = currentYear - birthYear;
 
+  console.log('API 응답 원본 데이터:', apiPatient);
+
   return {
     id: parseInt(apiPatient.uuid) || Math.random(),
     name: apiPatient.name,
     age: `${age}세`,
     status: apiPatient.trainStatus === 'active' ? '활성' : '비활성',
-    diagnosis: apiPatient.note || '진단 정보 없음',
-    lastSession: apiPatient.lastTrainingTime
+    diagnosis: apiPatient.note && apiPatient.note !== 'null' && apiPatient.note.trim() !== '' 
+      ? apiPatient.note 
+      : '진단 정보 없음',
+    lastSession: apiPatient.lastTrainingTime && apiPatient.lastTrainingTime !== 'null'
       ? new Date(apiPatient.lastTrainingTime).toLocaleDateString()
-      : '기록 없음',
+      : (apiPatient.trainingStartDate && apiPatient.trainingStartDate !== 'null'
+          ? new Date(apiPatient.trainingStartDate).toLocaleDateString()
+          : '기록 없음'),
     currentStep: (parseInt(apiPatient.currentTrainingStage) as 1 | 2 | 3) || 1,
     guardian: apiPatient.parent?.name || '보호자 정보 없음',
     phone: apiPatient.parent?.phone || '연락처 없음',
