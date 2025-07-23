@@ -71,12 +71,28 @@ export default function LoginPage() {
       console.log('result.access_token:', result.access_token);
       console.log('모든 키들:', Object.keys(result));
 
+      // 기존 쿠키 삭제 함수
+      const deleteCookie = (name: string) => {
+        document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/`;
+      };
+
+      // 쿠키 설정 함수
       const setCookie = (name: string, value: string, days: number = 7) => {
         const expires = new Date();
         expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
         document.cookie = `${name}=${value};expires=${expires.toUTCString()};path=/`;
       };
 
+      // 기존 쿠키들 삭제
+      console.log('기존 쿠키 삭제 시작');
+      deleteCookie('id');
+      deleteCookie('name');
+      deleteCookie('role');
+      deleteCookie('token');
+      deleteCookie('auth-token');
+      console.log('기존 쿠키 삭제 완료');
+
+      // 새 사용자 정보로 쿠키 설정
       if (result.id) {
         setCookie('id', result.id);
         console.log('쿠키에 id 저장:', result.id);
@@ -108,8 +124,14 @@ export default function LoginPage() {
       console.log('추출된 토큰:', token);
 
       if (token) {
+        // localStorage에 토큰 저장
         localStorage.setItem('authToken', token);
-        console.log('토큰 저장됨:', token);
+        console.log('localStorage에 토큰 저장됨:', token);
+        
+        // 쿠키에도 토큰 저장
+        setCookie('token', token);
+        console.log('쿠키에 토큰 저장됨:', token);
+        
         console.log('localStorage 확인:', localStorage.getItem('authToken'));
       } else {
         console.warn('토큰을 찾을 수 없습니다. 응답:', result);

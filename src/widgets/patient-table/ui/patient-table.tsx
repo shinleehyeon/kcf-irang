@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,6 +13,65 @@ import { Edit, Trash2, Phone } from 'lucide-react';
 import { patientData, type Patient } from '../model/patient-data';
 import { EditPatientModal } from '@/widgets/patient-management/ui/edit-patient-modal';
 import { toast } from 'sonner';
+
+interface ApiPatient {
+  uuid: string;
+  parentId: string;
+  parent: {
+    uuid: string;
+    id: string;
+    name: string;
+    role: string;
+    phone: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+  userId: string;
+  name: string;
+  birth: string;
+  gender: string;
+  trainStatus: string;
+  currentTrainingStage: string;
+  lastTrainingTime: string;
+  trainingStartDate: string;
+  trainingStopDate: string;
+  trainingEndDate: string;
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface ApiResponse {
+  items: ApiPatient[];
+  totalCount: number;
+  currentPage: number;
+  totalPages: number;
+}
+
+const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
+
+  const birthYear = new Date(apiPatient.birth).getFullYear();
+  const currentYear = new Date().getFullYear();
+  const age = currentYear - birthYear;
+
+  return {
+    id: parseInt(apiPatient.uuid) || Math.random(),
+    name: apiPatient.name,
+    age: `${age}세`,
+    status: apiPatient.trainStatus === 'active' ? '활성' : '비활성',
+    diagnosis: apiPatient.note || '진단 정보 없음',
+    lastSession: apiPatient.lastTrainingTime ? 
+      new Date(apiPatient.lastTrainingTime).toLocaleDateString() : '기록 없음',
+    currentStep: parseInt(apiPatient.currentTrainingStage) as 1 | 2 | 3 || 1,
+    guardian: apiPatient.parent?.name || '보호자 정보 없음',
+    phone: apiPatient.parent?.phone || '연락처 없음',
+    address: '주소 정보 없음', 
+    birthDate: apiPatient.birth,
+    registrationDate: apiPatient.createdAt ? 
+      new Date(apiPatient.createdAt).toLocaleDateString() : '등록일 없음',
+    notes: apiPatient.note
+  };
+};
 
 function getStatusColor(status: Patient['status']) {
   switch (status) {
@@ -41,9 +100,61 @@ function getStepColor(step: Patient['currentStep']) {
 }
 
 export function PatientTable() {
-  const [patients, setPatients] = useState<Patient[]>(patientData);
+  const [patients, setPatients] = useState<Patient[]>([]);
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchPatients = async () => {
+    try {
+      setIsLoading(true);
+      console.log('환아 목록 API 호출 시작 (직접 백엔드 호출)');
+      
+      const response = await fetch('https://api2.irang.us/users/child/all/1/50', {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+      });
+      
+      console.log('API 응답 상태:', response.status);
+      
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('인증이 필요합니다. 로그인 후 다시 시도해주세요.');
+        } else if (response.status === 403) {
+          throw new Error('권한이 없습니다.');
+        } else {
+          throw new Error(`API 호출 실패: ${response.status}`);
+        }
+      }
+      
+      const data: ApiResponse = await response.json();
+      console.log('API 응답 데이터:', data);
+      
+      const convertedPatients = data.items.map(convertApiPatientToPatient);
+      console.log('변환된 환아 데이터:', convertedPatients);
+      
+      setPatients(convertedPatients);
+      
+    } catch (error) {
+      console.error('환아 목록 로딩 오류:', error);
+      if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error('환아 목록을 불러오는데 실패했습니다.');
+      }
+      setPatients(patientData);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPatients();
+  }, []);
 
   const handleEdit = (patient: Patient) => {
     setSelectedPatient(patient);
@@ -102,57 +213,71 @@ export function PatientTable() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {patients.map((patient) => (
-              <TableRow key={patient.id}>
-                <TableCell className="font-medium">{patient.name}</TableCell>
-                <TableCell>{patient.age}</TableCell>
-                <TableCell>
-                  <Badge
-                    variant="secondary"
-                    className={`text-xs ${getStatusColor(patient.status)}`}
-                  >
-                    {patient.status}
-                  </Badge>
-                </TableCell>
-                <TableCell>{patient.diagnosis}</TableCell>
-                <TableCell>{patient.lastSession}</TableCell>
-                <TableCell>
-                  <Badge
-                    variant="secondary"
-                    className={`text-xs ${getStepColor(patient.currentStep)}`}
-                  >
-                    {patient.currentStep}단계
-                  </Badge>
-                </TableCell>
-                <TableCell>{patient.guardian}</TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-1">
-                    <Phone className="h-3 w-3" />
-                    <span className="text-xs">{patient.phone}</span>
-                  </div>
-                </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex items-center justify-end gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 w-8 p-0"
-                      onClick={() => handleEdit(patient)}
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 w-8 p-0"
-                      onClick={() => handleDelete(patient.id)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
+            {isLoading ? (
+              <TableRow>
+                <TableCell colSpan={9} className="text-center py-8">
+                  환아 목록을 불러오는 중...
                 </TableCell>
               </TableRow>
-            ))}
+            ) : patients.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={9} className="text-center py-8">
+                  등록된 환아가 없습니다.
+                </TableCell>
+              </TableRow>
+            ) : (
+              patients.map((patient) => (
+                <TableRow key={patient.id}>
+                  <TableCell className="font-medium">{patient.name}</TableCell>
+                  <TableCell>{patient.age}</TableCell>
+                  <TableCell>
+                    <Badge
+                      variant="secondary"
+                      className={`text-xs ${getStatusColor(patient.status)}`}
+                    >
+                      {patient.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{patient.diagnosis}</TableCell>
+                  <TableCell>{patient.lastSession}</TableCell>
+                  <TableCell>
+                    <Badge
+                      variant="secondary"
+                      className={`text-xs ${getStepColor(patient.currentStep)}`}
+                    >
+                      {patient.currentStep}단계
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{patient.guardian}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-1">
+                      <Phone className="h-3 w-3" />
+                      <span className="text-xs">{patient.phone}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0"
+                        onClick={() => handleEdit(patient)}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0"
+                        onClick={() => handleDelete(patient.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </div>
