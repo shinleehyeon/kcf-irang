@@ -22,7 +22,7 @@ function MemberCard({ member }: MemberCardProps) {
   };
 
   return (
-    <div 
+    <div
       className="group flex items-center gap-3 p-4 rounded-lg border hover:bg-accent  transition-all duration-300 cursor-pointer"
       onClick={handleCardClick}
     >

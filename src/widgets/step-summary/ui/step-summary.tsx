@@ -44,7 +44,9 @@ interface PatientSummary {
 }
 
 export function StepSummary() {
-  const [selectedPatient, setSelectedPatient] = useState<PatientSummary | null>(null);
+  const [selectedPatient, setSelectedPatient] = useState<PatientSummary | null>(
+    null
+  );
   const [selectedStep, setSelectedStep] = useState<1 | 2 | 3>(1);
 
   const getAllPatients = (): PatientSummary[] => {
@@ -68,16 +70,21 @@ export function StepSummary() {
           existing.currentStep = data.step;
         }
         existing.totalSessions += data.totalSessions;
-        if (new Date(data.lastTrainingDate) > new Date(existing.lastTrainingDate)) {
+        if (
+          new Date(data.lastTrainingDate) > new Date(existing.lastTrainingDate)
+        ) {
           existing.lastTrainingDate = data.lastTrainingDate;
         }
         existing.overallProgress = Math.round(
-          existing.stepData.reduce((sum, step) => sum + step.progressRate, 0) / existing.stepData.length
+          existing.stepData.reduce((sum, step) => sum + step.progressRate, 0) /
+            existing.stepData.length
         );
       }
     });
 
-    return Array.from(patientMap.values()).sort((a, b) => a.patientName.localeCompare(b.patientName));
+    return Array.from(patientMap.values()).sort((a, b) =>
+      a.patientName.localeCompare(b.patientName)
+    );
   };
 
   const handlePatientSelect = (patient: PatientSummary) => {
@@ -130,11 +137,11 @@ export function StepSummary() {
 
   const getGuardianName = (patientId: string) => {
     const guardianMap: { [key: string]: string } = {
-      'P001': '김부모',
-      'P002': '박부모', 
-      'P003': '최부모',
-      'P004': '홍부모',
-      'P005': '정부모',
+      P001: '김부모',
+      P002: '박부모',
+      P003: '최부모',
+      P004: '홍부모',
+      P005: '정부모',
     };
     return guardianMap[patientId] || '보호자';
   };
@@ -148,7 +155,7 @@ export function StepSummary() {
       <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
         <header className="flex h-16 shrink-0 items-center gap-2">
           <div className="flex items-center gap-2 px-4">
-          <Breadcrumb>
+            <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem>
                   <BreadcrumbLink href="/" className="flex items-center gap-2">
@@ -170,7 +177,7 @@ export function StepSummary() {
 
         <div className="space-y-6">
           <h1 className="text-3xl font-bold">단계별 요약</h1>
-          
+
           <div className="flex items-center gap-4">
             <Button
               variant="outline"
@@ -254,7 +261,7 @@ export function StepSummary() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <StepChart stepData={stepData} stepNumber={selectedStep} />
           </div>
-          
+
           <Card>
             <CardHeader>
               <CardTitle>{selectedStep}단계 훈련 진행 상황</CardTitle>
@@ -291,7 +298,10 @@ export function StepSummary() {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <Avatar className="h-6 w-6 transition-all duration-300">
-                            <AvatarImage src="" alt={selectedPatient.patientName} />
+                            <AvatarImage
+                              src=""
+                              alt={selectedPatient.patientName}
+                            />
                             <AvatarFallback className="bg-muted group-hover:bg-gray-200 transition-colors duration-300">
                               {selectedPatient.patientName.charAt(0)}
                             </AvatarFallback>
@@ -343,7 +353,7 @@ export function StepSummary() {
 
       <div className="space-y-6 p-6">
         <h1 className="text-3xl font-bold">환아 선택</h1>
-        
+
         <div className="relative max-w-md">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input placeholder="환아 검색" className="pl-10" />
@@ -351,7 +361,7 @@ export function StepSummary() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {allPatients.map((patient) => (
-            <div 
+            <div
               key={patient.patientId}
               className="group flex items-center gap-3 p-4 rounded-lg border hover:bg-accent transition-all duration-300 cursor-pointer"
               onClick={() => handlePatientSelect(patient)}
@@ -381,7 +391,9 @@ export function StepSummary() {
                   </div>
                   <div className="flex items-center gap-1 text-xs text-muted-foreground transition-colors duration-300">
                     <Clock className="h-3 w-3 transition-colors duration-300" />
-                    <span className="text-muted-foreground">{patient.lastTrainingDate}</span>
+                    <span className="text-muted-foreground">
+                      {patient.lastTrainingDate}
+                    </span>
                   </div>
                 </div>
               </div>

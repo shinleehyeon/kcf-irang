@@ -5,19 +5,12 @@ import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { User, Lock, Users } from 'lucide-react';
+import { User, Lock } from 'lucide-react';
+import { toast } from 'sonner';
 
 export default function LoginPage() {
-  const [name, setName] = useState('');
+  const [id, setId] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
@@ -25,14 +18,59 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    setTimeout(() => {
-      if (name && password && role) {
-        router.push('/dashboard');
-      } else {
-        alert('모든 필드를 입력해주세요.');
-      }
+    if (!id || !password) {
+      toast.error('모든 필드를 입력해주세요.');
       setIsLoading(false);
-    }, 1000);
+      return;
+    }
+
+    console.log('로그인 시도:', { id, mode: 'manager' });
+
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          id: id,
+          password: password,
+          mode: 'manager',
+        }),
+      });
+
+      console.log('로그인 응답 상태:', response.status);
+
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error('로그인 에러:', errorData);
+
+        if (response.status === 401) {
+          toast.error('아이디 또는 비밀번호가 잘못되었습니다.');
+        } else {
+          toast.error('로그인에 실패했습니다. 다시 시도해주세요.');
+        }
+        setIsLoading(false);
+        return;
+      }
+
+      const result = await response.json();
+      console.log('로그인 성공:', result);
+
+      if (result.token || result.accessToken) {
+        const token = result.token || result.accessToken;
+        localStorage.setItem('authToken', token);
+        console.log('토큰 저장됨:', token);
+      }
+
+      toast.success('로그인 성공!');
+      router.push('/dashboard');
+    } catch (error) {
+      console.error('로그인 오류:', error);
+      toast.error('네트워크 오류가 발생했습니다.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -60,18 +98,18 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <label
-                htmlFor="name"
+                htmlFor="id"
                 className="text-sm font-medium text-gray-700 flex items-center gap-2"
               >
                 <User className="w-4 h-4" />
-                이름
+                아이디
               </label>
               <Input
-                id="name"
+                id="id"
                 type="text"
-                placeholder="이름을 입력하세요"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                placeholder="아이디를 입력하세요"
+                value={id}
+                onChange={(e) => setId(e.target.value)}
                 className="w-full"
                 required
               />
@@ -96,23 +134,8 @@ export default function LoginPage() {
               />
             </div>
 
-            <div className="space-y-2">
-              <label
-                htmlFor="role"
-                className="text-sm font-medium text-gray-700 flex items-center gap-2"
-              >
-                <Users className="w-4 h-4" />
-                역할
-              </label>
-              <Select onValueChange={setRole} required>
-                <SelectTrigger className="w-full mb-10">
-                  <SelectValue placeholder="역할을 선택하세요" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="doctor">의료진</SelectItem>
-                  <SelectItem value="parent">부모</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="text-center text-sm text-gray-500 py-2">
+              관리자 로그인 모드
             </div>
 
             <Button

@@ -3,6 +3,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Calendar } from '@/components/ui/calendar';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -12,18 +19,46 @@ import { X, ChevronDownIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface PatientFormData {
+  userId: string;
+  parentId: string;
   name: string;
-  guardian: string;
-  phone: string;
+  birth: string;
   address: string;
-  birthDate: string;
   diagnosis: string;
+  gender: string;
+}
+
+interface ApiPatientResponse {
+  uuid: string;
+  parentId: string;
+  parent: {
+    uuid: string;
+    id: string;
+    name: string;
+    role: string;
+    phone: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+  userId: string;
+  name: string;
+  birth: string;
+  gender: string;
+  trainStatus: string;
+  currentTrainingStage: string;
+  lastTrainingTime: string;
+  trainingStartDate: string;
+  trainingStopDate: string;
+  trainingEndDate: string;
+  note: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface AddPatientModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAdd: (newPatient: PatientFormData) => void;
+  onAdd: (newPatient: ApiPatientResponse) => void;
 }
 
 export function AddPatientModal({
@@ -32,45 +67,111 @@ export function AddPatientModal({
   onAdd,
 }: AddPatientModalProps) {
   const [formData, setFormData] = useState<PatientFormData>({
+    userId: '',
+    parentId: '',
     name: '',
-    guardian: '',
-    phone: '',
+    birth: '',
     address: '',
-    birthDate: '',
     diagnosis: '',
+    gender: '',
   });
   const [birthDate, setBirthDate] = useState<Date>();
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (
+      !formData.userId ||
+      !formData.parentId ||
       !formData.name ||
-      !formData.guardian ||
-      !formData.phone ||
+      !formData.birth ||
       !formData.address ||
-      !formData.birthDate ||
-      !formData.diagnosis
+      !formData.diagnosis ||
+      !formData.gender
     ) {
       toast.error('모든 필드를 입력해주세요.');
       return;
     }
 
-    onAdd(formData);
-    handleClose();
+    setIsSubmitting(true);
+
+    console.log('환아 등록 요청 데이터:', formData);
+
+    try {
+      const apiUrl = '/api/users/child';
+      console.log('API 호출 URL:', apiUrl);
+
+      const token = localStorage.getItem('authToken');
+      console.log('저장된 토큰:', token);
+
+      if (!token) {
+        toast.error('로그인이 필요합니다. 로그인 페이지로 이동합니다.');
+
+        window.location.href = '/login';
+        return;
+      }
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(formData),
+      });
+
+      console.log('API 응답 상태:', response.status);
+      console.log('API 응답 headers:', response.headers);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('API 에러 응답:', errorText);
+
+        if (response.status === 401) {
+          throw new Error('인증이 필요합니다. 로그인 후 다시 시도해주세요.');
+        } else if (response.status === 403) {
+          throw new Error('권한이 없습니다.');
+        } else {
+          throw new Error(`환아 등록에 실패했습니다. 상태: ${response.status}`);
+        }
+      }
+
+      const result = await response.json();
+      console.log('API 성공 응답:', result);
+
+      toast.success('환아가 성공적으로 등록되었습니다!');
+      onAdd(result);
+      handleClose();
+    } catch (error) {
+      console.error('환아 등록 오류:', error);
+      if (error instanceof TypeError && error.message.includes('fetch')) {
+        toast.error(
+          '네트워크 오류가 발생했습니다. 인터넷 연결을 확인해주세요.'
+        );
+      } else if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error('환아 등록에 실패했습니다. 다시 시도해주세요.');
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleClose = () => {
     setFormData({
+      userId: '',
+      parentId: '',
       name: '',
-      guardian: '',
-      phone: '',
+      birth: '',
       address: '',
-      birthDate: '',
       diagnosis: '',
+      gender: '',
     });
     setBirthDate(undefined);
     onClose();
@@ -98,9 +199,9 @@ export function AddPatientModal({
                 환아 ID <span className="text-red-500">*</span>
               </label>
               <Input
-                value={formData.name}
+                value={formData.userId}
                 onChange={(e) =>
-                  setFormData({ ...formData, name: e.target.value })
+                  setFormData({ ...formData, userId: e.target.value })
                 }
                 placeholder="환아 ID를 입력하세요"
                 required
@@ -111,9 +212,9 @@ export function AddPatientModal({
                 보호자 ID <span className="text-red-500">*</span>
               </label>
               <Input
-                value={formData.guardian}
+                value={formData.parentId}
                 onChange={(e) =>
-                  setFormData({ ...formData, guardian: e.target.value })
+                  setFormData({ ...formData, parentId: e.target.value })
                 }
                 placeholder="보호자 ID을 입력하세요"
                 required
@@ -127,9 +228,9 @@ export function AddPatientModal({
                 환아 이름 <span className="text-red-500">*</span>
               </label>
               <Input
-                value={formData.phone}
+                value={formData.name}
                 onChange={(e) =>
-                  setFormData({ ...formData, phone: e.target.value })
+                  setFormData({ ...formData, name: e.target.value })
                 }
                 placeholder="환아 이름을 입력하세요"
                 required
@@ -166,7 +267,7 @@ export function AddPatientModal({
                       setBirthDate(date);
                       if (date) {
                         const formattedDate = date.toISOString().split('T')[0];
-                        setFormData({ ...formData, birthDate: formattedDate });
+                        setFormData({ ...formData, birth: formattedDate });
                       }
                       setIsDatePickerOpen(false);
                     }}
@@ -179,18 +280,39 @@ export function AddPatientModal({
             </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">
-              주소 <span className="text-red-500">*</span>
-            </label>
-            <Input
-              value={formData.address}
-              onChange={(e) =>
-                setFormData({ ...formData, address: e.target.value })
-              }
-              placeholder="주소를 입력하세요"
-              required
-            />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">
+                성별 <span className="text-red-500">*</span>
+              </label>
+              <Select
+                onValueChange={(value) =>
+                  setFormData({ ...formData, gender: value })
+                }
+                value={formData.gender}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="성별을 선택하세요" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="male">남</SelectItem>
+                  <SelectItem value="female">여</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">
+                주소 <span className="text-red-500">*</span>
+              </label>
+              <Input
+                value={formData.address}
+                onChange={(e) =>
+                  setFormData({ ...formData, address: e.target.value })
+                }
+                placeholder="주소를 입력하세요"
+                required
+              />
+            </div>
           </div>
 
           <div className="space-y-2">
@@ -211,8 +333,12 @@ export function AddPatientModal({
             <Button type="button" variant="outline" onClick={handleClose}>
               취소
             </Button>
-            <Button type="submit" className="bg-black hover:bg-black">
-              등록
+            <Button
+              type="submit"
+              className="bg-black hover:bg-black"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? '등록 중...' : '등록'}
             </Button>
           </div>
         </form>

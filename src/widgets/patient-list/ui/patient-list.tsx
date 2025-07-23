@@ -4,7 +4,15 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Users, TrendingUp, Clock, Activity, ArrowLeft, Search, Home } from 'lucide-react';
+import {
+  Users,
+  TrendingUp,
+  Clock,
+  Activity,
+  ArrowLeft,
+  Search,
+  Home,
+} from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
