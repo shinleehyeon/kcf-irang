@@ -79,6 +79,15 @@ export function AddPatientModal({
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const getCookie = (name: string): string | null => {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) {
+      return parts.pop()?.split(';').shift() || null;
+    }
+    return null;
+  };
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -101,37 +110,40 @@ export function AddPatientModal({
 
     console.log('환아 등록 요청 데이터:', formData);
 
+    console.log('모든 쿠키:', document.cookie);
+    const userId = getCookie('id');
+    const userRole = getCookie('role');
+    console.log('읽어온 사용자 ID:', userId);
+    console.log('읽어온 사용자 Role:', userRole);
+
+    if (!userId) {
+      toast.error('로그인이 필요합니다.');
+      window.location.href = '/login';
+      return;
+    }
+
+    if (userRole !== 'doctor') {
+      toast.error(`환아 등록은 의료진만 가능합니다. 현재 role: ${userRole || 'undefined'}`);
+      return;
+    }
+
     try {
-      const apiUrl = '/api/users/child';
-      console.log('API 호출 URL:', apiUrl);
-
-      const token = localStorage.getItem('authToken');
-      console.log('저장된 토큰:', token);
-
-      if (!token) {
-        toast.error('로그인이 필요합니다. 로그인 페이지로 이동합니다.');
-
-        window.location.href = '/login';
-        return;
-      }
-
-      const response = await fetch(apiUrl, {
+      const response = await fetch('https://api2.irang.us/users/child', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          'Accept': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify(formData),
       });
 
       console.log('API 응답 상태:', response.status);
-      console.log('API 응답 headers:', response.headers);
 
       if (!response.ok) {
         const errorText = await response.text();
         console.error('API 에러 응답:', errorText);
-
+        
         if (response.status === 401) {
           throw new Error('인증이 필요합니다. 로그인 후 다시 시도해주세요.');
         } else if (response.status === 403) {
@@ -143,16 +155,14 @@ export function AddPatientModal({
 
       const result = await response.json();
       console.log('API 성공 응답:', result);
-
+      
       toast.success('환아가 성공적으로 등록되었습니다!');
       onAdd(result);
       handleClose();
     } catch (error) {
       console.error('환아 등록 오류:', error);
       if (error instanceof TypeError && error.message.includes('fetch')) {
-        toast.error(
-          '네트워크 오류가 발생했습니다. 인터넷 연결을 확인해주세요.'
-        );
+        toast.error('네트워크 오류가 발생했습니다. 인터넷 연결을 확인해주세요.');
       } else if (error instanceof Error) {
         toast.error(error.message);
       } else {

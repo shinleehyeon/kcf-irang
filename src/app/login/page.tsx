@@ -24,14 +24,23 @@ export default function LoginPage() {
       return;
     }
 
-    console.log('로그인 시도:', { id, mode: 'manager' });
+    const clearCookie = (name: string) => {
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+    };
+    
+    clearCookie('id');
+    clearCookie('name');
+    clearCookie('role');
+    console.log('기존 쿠키 클리어 완료');
 
+    console.log('로그인 시도:', { id, mode: 'doctor' });
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await fetch('https://api2.irang.us/auth/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify({
           id: id,
           password: password,
@@ -56,11 +65,54 @@ export default function LoginPage() {
 
       const result = await response.json();
       console.log('로그인 성공:', result);
+      console.log('응답 구조 상세:', JSON.stringify(result, null, 2));
+      console.log('result.token:', result.token);
+      console.log('result.accessToken:', result.accessToken);
+      console.log('result.access_token:', result.access_token);
+      console.log('모든 키들:', Object.keys(result));
 
-      if (result.token || result.accessToken) {
-        const token = result.token || result.accessToken;
+      const setCookie = (name: string, value: string, days: number = 7) => {
+        const expires = new Date();
+        expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
+        document.cookie = `${name}=${value};expires=${expires.toUTCString()};path=/`;
+      };
+
+      if (result.id) {
+        setCookie('id', result.id);
+        console.log('쿠키에 id 저장:', result.id);
+      }
+      
+      if (result.name) {
+        setCookie('name', result.name);
+        console.log('쿠키에 name 저장:', result.name);
+      }
+      
+      if (result.role) {
+        setCookie('role', result.role);
+        console.log('쿠키에 role 저장:', result.role);
+      }
+
+      let token = null;
+      if (result.token) {
+        token = result.token;
+      } else if (result.accessToken) {
+        token = result.accessToken;
+      } else if (result.access_token) {
+        token = result.access_token;
+      } else if (result.authToken) {
+        token = result.authToken;
+      } else if (result.jwt) {
+        token = result.jwt;
+      }
+
+      console.log('추출된 토큰:', token);
+
+      if (token) {
         localStorage.setItem('authToken', token);
         console.log('토큰 저장됨:', token);
+        console.log('localStorage 확인:', localStorage.getItem('authToken'));
+      } else {
+        console.warn('토큰을 찾을 수 없습니다. 응답:', result);
       }
 
       toast.success('로그인 성공!');
@@ -135,7 +187,7 @@ export default function LoginPage() {
             </div>
 
             <div className="text-center text-sm text-gray-500 py-2">
-              관리자 로그인 모드
+              의료진 로그인 모드
             </div>
 
             <Button
