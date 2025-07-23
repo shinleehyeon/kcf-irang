@@ -67,12 +67,16 @@ const convertApiPatientToMember = (apiPatient: ApiPatient): Member => {
     id: parseInt(apiPatient.uuid) || Math.random(),
     name: apiPatient.name,
     status: apiPatient.trainStatus === 'active' ? '활성' : '비활성',
-    statusColor: apiPatient.trainStatus === 'active' ? 'bg-green-500' : 'bg-gray-500',
+    statusColor:
+      apiPatient.trainStatus === 'active' ? 'bg-green-500' : 'bg-gray-500',
     age: `${age}세`,
-    lastSeen: apiPatient.lastTrainingTime && apiPatient.lastTrainingTime !== 'null' ? 
-      getTimeAgo(new Date(apiPatient.lastTrainingTime)) : 
-      (apiPatient.trainingStartDate && apiPatient.trainingStartDate !== 'null' ?
-        getTimeAgo(new Date(apiPatient.trainingStartDate)) : '기록 없음'),
+    lastSeen:
+      apiPatient.lastTrainingTime && apiPatient.lastTrainingTime !== 'null'
+        ? getTimeAgo(new Date(apiPatient.lastTrainingTime))
+        : apiPatient.trainingStartDate &&
+            apiPatient.trainingStartDate !== 'null'
+          ? getTimeAgo(new Date(apiPatient.trainingStartDate))
+          : '기록 없음',
     type: 'patient' as const,
     guardian: apiPatient.parent?.name || '보호자 정보 없음',
     phone: apiPatient.parent?.phone || '연락처 없음',
@@ -107,31 +111,36 @@ export function HomeDashboard() {
     try {
       setIsLoading(true);
       console.log('Home Dashboard - 환아 목록 API 호출 시작');
-      
-      const response = await fetch('https://api2.irang.us/users/child/all/1/50', {
-        method: 'GET',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-      });
-      
+
+      const response = await fetch(
+        'https://api2.irang.us/users/child/all/1/50',
+        {
+          method: 'GET',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+        }
+      );
+
       console.log('Home Dashboard - API 응답 상태:', response.status);
-      
+
       if (!response.ok) {
         console.log('Home Dashboard - API 실패, 기본 데이터 사용');
         throw new Error(`API 호출 실패: ${response.status}`);
       }
-      
+
       const data: ApiResponse = await response.json();
       console.log('Home Dashboard - API 응답 데이터:', data);
-      
+
       const convertedMembers = data.items.map(convertApiPatientToMember);
       console.log('Home Dashboard - 변환된 멤버 데이터:', convertedMembers);
-      
-      setMembers([...convertedMembers, ...memberData.filter(m => m.type === 'guardian')]);
-      
+
+      setMembers([
+        ...convertedMembers,
+        ...memberData.filter((m) => m.type === 'guardian'),
+      ]);
     } catch (error) {
       console.error('Home Dashboard - 데이터 로딩 오류:', error);
       setMembers(memberData);

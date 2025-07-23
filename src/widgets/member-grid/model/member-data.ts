@@ -6,7 +6,7 @@ export interface Member {
   age: string;
   lastSeen: string;
   type: 'patient' | 'guardian';
-  guardian?: string; 
+  guardian?: string;
   phone?: string;
 }
 

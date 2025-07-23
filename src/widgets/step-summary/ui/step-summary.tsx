@@ -87,13 +87,15 @@ const convertApiPatientToSummary = (apiPatient: ApiPatient): PatientSummary => {
     patientId: apiPatient.uuid,
     patientName: apiPatient.name,
     currentStep: parseInt(apiPatient.currentTrainingStage) || 1,
-    totalSessions: 0, 
-    overallProgress: 75, 
-    lastTrainingDate: apiPatient.lastTrainingTime && apiPatient.lastTrainingTime !== 'null'
-      ? new Date(apiPatient.lastTrainingTime).toLocaleDateString()
-      : (apiPatient.trainingStartDate && apiPatient.trainingStartDate !== 'null'
+    totalSessions: 0,
+    overallProgress: 75,
+    lastTrainingDate:
+      apiPatient.lastTrainingTime && apiPatient.lastTrainingTime !== 'null'
+        ? new Date(apiPatient.lastTrainingTime).toLocaleDateString()
+        : apiPatient.trainingStartDate &&
+            apiPatient.trainingStartDate !== 'null'
           ? new Date(apiPatient.trainingStartDate).toLocaleDateString()
-          : '기록 없음'),
+          : '기록 없음',
     stepData: [],
     guardian: apiPatient.parent?.name || '보호자 정보 없음',
     phone: apiPatient.parent?.phone || '연락처 없음',
@@ -114,18 +116,21 @@ export function StepSummary() {
       try {
         setLoading(true);
         console.log('Step Summary - 환아 목록 API 호출 시작');
-        
-        const response = await fetch('https://api2.irang.us/users/child/all/1/50', {
-          method: 'GET',
-          headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include',
-        });
-        
+
+        const response = await fetch(
+          'https://api2.irang.us/users/child/all/1/50',
+          {
+            method: 'GET',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+            credentials: 'include',
+          }
+        );
+
         console.log('Step Summary - API 응답 상태:', response.status);
-        
+
         if (!response.ok) {
           if (response.status === 401) {
             throw new Error('인증이 필요합니다. 로그인 후 다시 시도해주세요.');
@@ -135,13 +140,13 @@ export function StepSummary() {
             throw new Error(`API 호출 실패: ${response.status}`);
           }
         }
-        
+
         const data: ApiResponse = await response.json();
         console.log('Step Summary - API 응답 데이터:', data);
-        
+
         const patientSummaries = data.items.map(convertApiPatientToSummary);
         console.log('Step Summary - 변환된 환아 데이터:', patientSummaries);
-        
+
         setAllPatients(patientSummaries);
         setError(null);
       } catch (err) {
@@ -269,11 +274,11 @@ export function StepSummary() {
                   참여 환아 수
                 </CardTitle>
               </CardHeader>
-                              <CardContent>
-                  <div className="text-2xl font-bold">
-                    {getCurrentStepStats().totalPatients}명
-                  </div>
-                </CardContent>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {getCurrentStepStats().totalPatients}명
+                </div>
+              </CardContent>
             </Card>
 
             <Card>
@@ -282,11 +287,11 @@ export function StepSummary() {
                   평균 응답 시간
                 </CardTitle>
               </CardHeader>
-                              <CardContent>
-                  <div className="text-2xl font-bold">
-                    {getCurrentStepStats().averageResponseTime}초
-                  </div>
-                </CardContent>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {getCurrentStepStats().averageResponseTime}초
+                </div>
+              </CardContent>
             </Card>
 
             <Card>
@@ -295,12 +300,15 @@ export function StepSummary() {
                   평균 진척도
                 </CardTitle>
               </CardHeader>
-                              <CardContent>
-                  <div className="text-2xl font-bold">
-                    {getCurrentStepStats().averageProgress}%
-                  </div>
-                  <Progress value={getCurrentStepStats().averageProgress} className="mt-2" />
-                </CardContent>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {getCurrentStepStats().averageProgress}%
+                </div>
+                <Progress
+                  value={getCurrentStepStats().averageProgress}
+                  className="mt-2"
+                />
+              </CardContent>
             </Card>
 
             <Card>
@@ -309,17 +317,23 @@ export function StepSummary() {
                   완료율
                 </CardTitle>
               </CardHeader>
-                              <CardContent>
-                  <div className="text-2xl font-bold">
-                    {getCurrentStepStats().completionRate}%
-                  </div>
-                  <Progress value={getCurrentStepStats().completionRate} className="mt-2" />
-                </CardContent>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {getCurrentStepStats().completionRate}%
+                </div>
+                <Progress
+                  value={getCurrentStepStats().completionRate}
+                  className="mt-2"
+                />
+              </CardContent>
             </Card>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <StepChart stepData={getCurrentStepData()} stepNumber={selectedStep} />
+            <StepChart
+              stepData={getCurrentStepData()}
+              stepNumber={selectedStep}
+            />
           </div>
 
           <Card>
@@ -475,7 +489,9 @@ export function StepSummary() {
                     </div>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Clock className="h-3 w-3 flex-shrink-0" />
-                      <span className="truncate">{patient.lastTrainingDate}</span>
+                      <span className="truncate">
+                        {patient.lastTrainingDate}
+                      </span>
                     </div>
                   </div>
                 </div>

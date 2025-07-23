@@ -72,14 +72,19 @@ const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
     name: apiPatient.name,
     age: `${age}세`,
     status: apiPatient.trainStatus === 'active' ? '활성' : '비활성',
-    diagnosis: apiPatient.note && apiPatient.note !== 'null' && apiPatient.note.trim() !== '' 
-      ? apiPatient.note 
-      : '진단 정보 없음',
-    lastSession: apiPatient.lastTrainingTime && apiPatient.lastTrainingTime !== 'null'
-      ? new Date(apiPatient.lastTrainingTime).toLocaleDateString()
-      : (apiPatient.trainingStartDate && apiPatient.trainingStartDate !== 'null'
+    diagnosis:
+      apiPatient.note &&
+      apiPatient.note !== 'null' &&
+      apiPatient.note.trim() !== ''
+        ? apiPatient.note
+        : '진단 정보 없음',
+    lastSession:
+      apiPatient.lastTrainingTime && apiPatient.lastTrainingTime !== 'null'
+        ? new Date(apiPatient.lastTrainingTime).toLocaleDateString()
+        : apiPatient.trainingStartDate &&
+            apiPatient.trainingStartDate !== 'null'
           ? new Date(apiPatient.trainingStartDate).toLocaleDateString()
-          : '기록 없음'),
+          : '기록 없음',
     currentStep: (parseInt(apiPatient.currentTrainingStage) as 1 | 2 | 3) || 1,
     guardian: apiPatient.parent?.name || '보호자 정보 없음',
     phone: apiPatient.parent?.phone || '연락처 없음',
