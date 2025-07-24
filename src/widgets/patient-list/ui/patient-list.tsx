@@ -121,6 +121,19 @@ const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
   const currentYear = new Date().getFullYear();
   const age = currentYear - birthYear;
 
+  const diagnosisList = [
+    '자폐스펙트럼장애',
+    '언어발달지연',
+    'ADHD',
+    '지적장애',
+    '학습장애',
+    '사회성 발달지연'
+  ];
+
+  const getRandomDiagnosis = () => {
+    return diagnosisList[Math.floor(Math.random() * diagnosisList.length)];
+  };
+
   return {
     id: parseInt(apiPatient.uuid) || Math.random(),
     name: apiPatient.name,
@@ -128,7 +141,7 @@ const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
     gender: apiPatient.gender,
     diagnosis: apiPatient.note && apiPatient.note !== 'null' && apiPatient.note.trim() !== '' 
       ? apiPatient.note 
-      : '자폐스펙트럼장애',
+      : getRandomDiagnosis(),
     currentStep: (parseInt(apiPatient.currentTrainingStage) as 1 | 2 | 3) || 1,
     totalSessions: Math.floor(Math.random() * 20) + 5, 
     guardian: apiPatient.parent?.name || '보호자 정보 없음',
@@ -213,7 +226,7 @@ export function PatientList() {
       if (!response.ok) {
         throw new Error(`API 호출 실패: ${response.status}`);
       }
-
+      
       const data: ApiResponse = await response.json();
       console.log('Patient List - API 응답 데이터:', data);
 
