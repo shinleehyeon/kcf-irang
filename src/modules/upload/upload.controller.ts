@@ -45,7 +45,7 @@ export class UploadController {
   @ApiResponse({ status: 400, description: '잘못된 파일 형식 또는 크기' })
   @UseInterceptors(FileInterceptor('file'))
   @ApiOkResponse({ type: UploadResponseDto })
-  @UseGuards(ChildGuard)
+  // @UseGuards(ChildGuard)
   async uploadFile(
     @UploadedFile() file: Express.Multer.File,
     @Req() req: Request,

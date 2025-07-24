@@ -24,7 +24,7 @@ import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[Dashboard] Children')
 @Controller('users')
-@UseGuards(ManagerGuard)
+// @UseGuards(ManagerGuard)
 export class ChildController {
   constructor(private readonly childService: ChildService) {}
 

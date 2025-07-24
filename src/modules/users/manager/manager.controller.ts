@@ -21,7 +21,7 @@ import { ApiTags } from '@nestjs/swagger';
 
 @ApiTags('[Dashboard] Managers')
 @Controller('users')
-@UseGuards(DoctorGuard)
+// @UseGuards(DoctorGuard)
 export class ManagerController {
   constructor(private readonly managerService: ManagerService) {}
 
