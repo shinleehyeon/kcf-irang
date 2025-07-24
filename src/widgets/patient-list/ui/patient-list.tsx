@@ -290,35 +290,7 @@ export function PatientList() {
   const totalSessions = patients.reduce(
     (total, patient) => total + patient.totalSessions,
     0
-  );
-  
-  const averageAccuracy = patients.length > 0 
-    ? Math.round(patients.reduce((sum, p) => {
-        let hash = 0;
-        const id = p.id.toString();
-        for (let i = 0; i < id.length; i++) {
-          const char = id.charCodeAt(i);
-          hash = (hash << 5) - hash + char;
-          hash = hash & hash;
-        }
-        const accuracy = 70 + (Math.abs(hash) % 26); 
-        return sum + accuracy;
-      }, 0) / patients.length)
-    : 0;
-    
-  const totalTrainingTime = patients.length > 0
-    ? Math.round(patients.reduce((sum, p) => {
-        let hash = 0;
-        const id = p.id.toString();
-        for (let i = 0; i < id.length; i++) {
-          const char = id.charCodeAt(i);
-          hash = (hash << 5) - hash + char;
-          hash = hash & hash;
-        }
-        const hours = 20 + (Math.abs(hash) % 61); 
-        return sum + hours;
-      }, 0))
-    : 0;
+  );  
 
   if (selectedPatient && selectedPatientDetail) {
     return (
