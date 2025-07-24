@@ -157,8 +157,8 @@ export function AppSidebar() {
                     <AvatarFallback className="rounded-lg bg-black"></AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-semibold">홍길동 의사</span>
-                    <span className="truncate text-xs">admin@example.com</span>
+                    <span className="truncate font-semibold">권동한 의사</span>
+                    <span className="truncate text-xs">ryankwon@irang.us</span>
                   </div>
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
