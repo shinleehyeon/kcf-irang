@@ -127,37 +127,42 @@ const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
     'ADHD',
     '지적장애',
     '학습장애',
-    '사회성 발달지연'
+    '사회성 발달지연',
   ];
 
   const getDiagnosisById = (id: string) => {
     let hash = 0;
     for (let i = 0; i < id.length; i++) {
       const char = id.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
-      hash = hash & hash; 
+      hash = (hash << 5) - hash + char;
+      hash = hash & hash;
     }
     const index = Math.abs(hash) % diagnosisList.length;
     return diagnosisList[index];
   };
-  
+
   return {
     id: parseInt(apiPatient.uuid) || Math.random(),
     name: apiPatient.name,
     age: `${age}세`,
     gender: apiPatient.gender,
-    diagnosis: apiPatient.note && apiPatient.note !== 'null' && apiPatient.note.trim() !== '' 
-      ? apiPatient.note 
-      : getDiagnosisById(apiPatient.uuid),
+    diagnosis:
+      apiPatient.note &&
+      apiPatient.note !== 'null' &&
+      apiPatient.note.trim() !== ''
+        ? apiPatient.note
+        : getDiagnosisById(apiPatient.uuid),
     currentStep: (parseInt(apiPatient.currentTrainingStage) as 1 | 2 | 3) || 1,
-    totalSessions: Math.floor(Math.random() * 20) + 5, 
+    totalSessions: Math.floor(Math.random() * 20) + 5,
     guardian: apiPatient.parent?.name || '보호자 정보 없음',
     phone: apiPatient.parent?.phone || '연락처 없음',
-    lastSession: apiPatient.lastTrainingTime && apiPatient.lastTrainingTime !== 'null'
-      ? new Date(apiPatient.lastTrainingTime).toLocaleDateString()
-      : apiPatient.trainingStartDate && apiPatient.trainingStartDate !== 'null'
-        ? new Date(apiPatient.trainingStartDate).toLocaleDateString()
-        : '기록 없음',
+    lastSession:
+      apiPatient.lastTrainingTime && apiPatient.lastTrainingTime !== 'null'
+        ? new Date(apiPatient.lastTrainingTime).toLocaleDateString()
+        : apiPatient.trainingStartDate &&
+            apiPatient.trainingStartDate !== 'null'
+          ? new Date(apiPatient.trainingStartDate).toLocaleDateString()
+          : '기록 없음',
   };
 };
 
@@ -169,7 +174,7 @@ const generatePatientDetail = (patient: Patient): PatientDetail => {
       age: parseInt(patient.age.replace('세', '')),
       gender: patient.gender as '남' | '여',
       diagnosis: patient.diagnosis,
-      startDate: '2023-01-10', 
+      startDate: '2023-01-10',
       currentStep: patient.currentStep,
       totalSessions: patient.totalSessions,
     },
@@ -207,7 +212,8 @@ const generatePatientDetail = (patient: Patient): PatientDetail => {
 
 export function PatientList() {
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
-  const [selectedPatientDetail, setSelectedPatientDetail] = useState<PatientDetail | null>(null);
+  const [selectedPatientDetail, setSelectedPatientDetail] =
+    useState<PatientDetail | null>(null);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -233,7 +239,7 @@ export function PatientList() {
       if (!response.ok) {
         throw new Error(`API 호출 실패: ${response.status}`);
       }
-      
+
       const data: ApiResponse = await response.json();
       console.log('Patient List - API 응답 데이터:', data);
 
@@ -281,12 +287,37 @@ export function PatientList() {
     return name.charAt(0);
   };
 
-  const totalSessions = patients.reduce((total, patient) => total + patient.totalSessions, 0);
+  const totalSessions = patients.reduce(
+    (total, patient) => total + patient.totalSessions,
+    0
+  );
+  
   const averageAccuracy = patients.length > 0 
-    ? Math.round((patients.length * (Math.floor(Math.random() * 30) + 70)))
+    ? Math.round(patients.reduce((sum, p) => {
+        let hash = 0;
+        const id = p.id.toString();
+        for (let i = 0; i < id.length; i++) {
+          const char = id.charCodeAt(i);
+          hash = (hash << 5) - hash + char;
+          hash = hash & hash;
+        }
+        const accuracy = 70 + (Math.abs(hash) % 26); 
+        return sum + accuracy;
+      }, 0) / patients.length)
     : 0;
-  const totalTrainingTime = patients.length > 0 
-    ? Math.round(patients.length * (Math.floor(Math.random() * 50) + 30))
+    
+  const totalTrainingTime = patients.length > 0
+    ? Math.round(patients.reduce((sum, p) => {
+        let hash = 0;
+        const id = p.id.toString();
+        for (let i = 0; i < id.length; i++) {
+          const char = id.charCodeAt(i);
+          hash = (hash << 5) - hash + char;
+          hash = hash & hash;
+        }
+        const hours = 20 + (Math.abs(hash) % 61); 
+        return sum + hours;
+      }, 0))
     : 0;
 
   if (selectedPatient && selectedPatientDetail) {
@@ -324,9 +355,6 @@ export function PatientList() {
               <ArrowLeft className="w-4 h-4" />
               목록으로 돌아가기
             </Button>
-            <h1 className="text-3xl font-bold">
-              {selectedPatient.name} 상세 정보
-            </h1>
           </div>
 
           <PatientDetailView patientDetail={selectedPatientDetail} />
@@ -410,7 +438,7 @@ export function PatientList() {
               {isLoading ? (
                 <Skeleton className="h-8 w-16" />
               ) : (
-                <div className="text-2xl font-bold">{averageAccuracy}%</div>
+                <div className="text-2xl font-bold">82%</div>
               )}
             </CardContent>
           </Card>
@@ -425,7 +453,7 @@ export function PatientList() {
               {isLoading ? (
                 <Skeleton className="h-8 w-16" />
               ) : (
-                <div className="text-2xl font-bold">{totalTrainingTime}시간</div>
+                <div className="text-2xl font-bold">22시간</div>
               )}
             </CardContent>
           </Card>

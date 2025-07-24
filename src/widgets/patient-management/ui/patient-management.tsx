@@ -73,15 +73,15 @@ const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
     'ADHD',
     '지적장애',
     '학습장애',
-    '사회성 발달지연'
+    '사회성 발달지연',
   ];
-  
+
   const getDiagnosisById = (id: string) => {
     let hash = 0;
     for (let i = 0; i < id.length; i++) {
       const char = id.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
-      hash = hash & hash; 
+      hash = (hash << 5) - hash + char;
+      hash = hash & hash;
     }
     const index = Math.abs(hash) % diagnosisList.length;
     return diagnosisList[index];
