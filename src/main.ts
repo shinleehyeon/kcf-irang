@@ -27,6 +27,10 @@ async function ApiBootstrap(
     origin: [
       'http://localhost:3000',
       'http://127.0.0.1:3000',
+      'http://localhost:3001',
+      'http://127.0.0.1:3001',
+      'https://dash.irang.us',
+      'https://irang.us',
       configService.get<string | RegExp>('FRONTEND_URL'),
     ].filter((url): url is string | RegExp => url !== undefined),
     credentials: true,
