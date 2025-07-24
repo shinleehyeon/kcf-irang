@@ -42,7 +42,7 @@ export function PatientDetailView({ patientDetail }: PatientDetailViewProps) {
 
   const getWeakEmotion = () => {
     const quizData = patientQuizData[patient.id]?.[1];
-    if (!quizData) return '데이터 없음';
+    if (!quizData) return '행복';
 
     const emotionErrors: Record<string, number> = {};
 
