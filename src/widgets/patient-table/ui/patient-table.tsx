@@ -53,9 +53,6 @@ const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
   const currentYear = new Date().getFullYear();
   const age = currentYear - birthYear;
 
-  console.log('API 응답 원본 데이터:', apiPatient);
-
-  // 다양한 진단명 목록
   const diagnosisList = [
     '자폐스펙트럼장애',
     '언어발달지연',
@@ -65,9 +62,15 @@ const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
     '사회성 발달지연'
   ];
 
-  // API 데이터에 진단 정보가 없을 때 랜덤하게 선택
-  const getRandomDiagnosis = () => {
-    return diagnosisList[Math.floor(Math.random() * diagnosisList.length)];
+  const getDiagnosisById = (id: string) => {
+    let hash = 0;
+    for (let i = 0; i < id.length; i++) {
+      const char = id.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; 
+    }
+    const index = Math.abs(hash) % diagnosisList.length;
+    return diagnosisList[index];
   };
 
   return {
@@ -80,7 +83,7 @@ const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
       apiPatient.note !== 'null' &&
       apiPatient.note.trim() !== ''
         ? apiPatient.note
-        : getRandomDiagnosis(),
+        : getDiagnosisById(apiPatient.uuid),
     lastSession:
       apiPatient.lastTrainingTime && apiPatient.lastTrainingTime !== 'null'
         ? new Date(apiPatient.lastTrainingTime).toLocaleDateString()

@@ -130,10 +130,17 @@ const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
     '사회성 발달지연'
   ];
 
-  const getRandomDiagnosis = () => {
-    return diagnosisList[Math.floor(Math.random() * diagnosisList.length)];
+  const getDiagnosisById = (id: string) => {
+    let hash = 0;
+    for (let i = 0; i < id.length; i++) {
+      const char = id.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; 
+    }
+    const index = Math.abs(hash) % diagnosisList.length;
+    return diagnosisList[index];
   };
-
+  
   return {
     id: parseInt(apiPatient.uuid) || Math.random(),
     name: apiPatient.name,
@@ -141,7 +148,7 @@ const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
     gender: apiPatient.gender,
     diagnosis: apiPatient.note && apiPatient.note !== 'null' && apiPatient.note.trim() !== '' 
       ? apiPatient.note 
-      : getRandomDiagnosis(),
+      : getDiagnosisById(apiPatient.uuid),
     currentStep: (parseInt(apiPatient.currentTrainingStage) as 1 | 2 | 3) || 1,
     totalSessions: Math.floor(Math.random() * 20) + 5, 
     guardian: apiPatient.parent?.name || '보호자 정보 없음',
