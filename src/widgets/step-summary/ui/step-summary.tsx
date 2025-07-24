@@ -271,12 +271,12 @@ export function StepSummary() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
-                  참여 환아 수
+                  훈련 횟수
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {getCurrentStepStats().totalPatients}명
+                  5회
                 </div>
               </CardContent>
             </Card>

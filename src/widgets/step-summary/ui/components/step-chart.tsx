@@ -34,7 +34,7 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
 
   for (let i = 0; i < maxSessions; i++) {
     const sessionData: ChartDataPoint = {
-      session: `세션 ${i + 1}`,
+      session: `${i + 1}회`,
       date: '',
     };
 
@@ -50,8 +50,8 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
     responseTimeProgressData.push(sessionData);
   }
 
-  const averageAccuracyData = stepData.map((patient) => ({
-    name: patient.patientName,
+  const averageAccuracyData = stepData.map((patient, index) => ({
+    name: `${index + 1}회`,
     averageAccuracy: patient.averageAccuracy,
     sessions: patient.totalSessions,
     progress: patient.progressRate,
@@ -116,7 +116,7 @@ export function StepChart({ stepData, stepNumber }: StepChartProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>{stepNumber}단계 환아별 평균 정확도</CardTitle>
+          <CardTitle>{stepNumber}단계 평균 정확도</CardTitle>
         </CardHeader>
         <CardContent>
           <ChartContainer config={chartConfig} className="h-[300px]">
