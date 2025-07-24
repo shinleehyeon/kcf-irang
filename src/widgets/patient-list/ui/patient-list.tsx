@@ -290,7 +290,7 @@ export function PatientList() {
   const totalSessions = patients.reduce(
     (total, patient) => total + patient.totalSessions,
     0
-  );  
+  );
 
   if (selectedPatient && selectedPatientDetail) {
     return (

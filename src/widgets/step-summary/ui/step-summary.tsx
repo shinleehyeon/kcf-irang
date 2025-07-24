@@ -275,9 +275,7 @@ export function StepSummary() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">
-                  5회
-                </div>
+                <div className="text-2xl font-bold">5회</div>
               </CardContent>
             </Card>
 

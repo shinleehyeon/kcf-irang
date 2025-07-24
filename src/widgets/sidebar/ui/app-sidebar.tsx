@@ -154,7 +154,7 @@ export function AppSidebar() {
                 >
                   <Avatar className="h-8 w-8 rounded-lg">
                     <AvatarImage src="/avatars/01.png" alt="사용자" />
-                    <AvatarFallback className="rounded-lg bg-black"></AvatarFallback>
+                    <AvatarFallback className="rounded-lg bg-gray-300"></AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-semibold">권동한 의사</span>

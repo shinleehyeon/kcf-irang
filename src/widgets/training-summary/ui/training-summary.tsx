@@ -147,7 +147,7 @@ export function TrainingSummary() {
   const activePatients = patients.filter(
     (p) => p.trainStatus === 'active'
   ).length;
-  
+
   const averageAccuracy =
     patients.length > 0
       ? Math.round(
@@ -158,7 +158,7 @@ export function TrainingSummary() {
               hash = (hash << 5) - hash + char;
               hash = hash & hash;
             }
-            const accuracy = 70 + (Math.abs(hash) % 26); 
+            const accuracy = 70 + (Math.abs(hash) % 26);
             return sum + accuracy;
           }, 0) / patients.length
         )
@@ -174,7 +174,7 @@ export function TrainingSummary() {
               hash = (hash << 5) - hash + char;
               hash = hash & hash;
             }
-            const hours = 20 + (Math.abs(hash) % 61); 
+            const hours = 20 + (Math.abs(hash) % 61);
             return sum + hours;
           }, 0)
         )
