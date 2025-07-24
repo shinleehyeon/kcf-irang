@@ -42,6 +42,8 @@ interface ApiPatient {
   name: string;
   birth: string;
   gender: string;
+  address: string;
+  diagnosis: string;
   trainStatus: string;
   currentTrainingStage: string;
   lastTrainingTime: string;
@@ -108,7 +110,10 @@ const convertApiPatientToPatient = (apiPatient: ApiPatient): Patient => {
     currentStep: (parseInt(apiPatient.currentTrainingStage) as 1 | 2 | 3) || 1,
     guardian: apiPatient.parent?.name || '보호자 정보 없음',
     phone: apiPatient.parent?.phone || '연락처 없음',
-    address: '주소 정보 없음',
+    address:
+      apiPatient.address && apiPatient.address !== 'null'
+        ? apiPatient.address
+        : '주소 정보 없음',
     birthDate: apiPatient.birth,
     registrationDate: apiPatient.createdAt
       ? new Date(apiPatient.createdAt).toLocaleDateString()
