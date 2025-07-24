@@ -143,6 +143,7 @@ export class ChildService {
       where: whereClause,
       limit,
       offset: (page - 1) * limit,
+      include: [{ model: Manager, attributes: ['name', 'phone'] }],
     });
 
     return {
