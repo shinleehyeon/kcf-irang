@@ -10,7 +10,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { PatientManagement } from '@/widgets/patient-management';
 
-export function PatientManagePage() {
+export default function PatientManagePage() {
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <header className="flex h-16 shrink-0 items-center gap-2">
