@@ -1,0 +1,243 @@
+/* src/app/globals.css */
+@import "tailwindcss";
+
+@font-face {
+  font-family: "SBAggroOTF";
+  src: url("/fonts/SBAggroOTF-B.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  /* System */
+  --color-system-white: #ffffff;
+  --color-system-black: #000000;
+
+  /* Semantic */
+  --color-semantic-color: #ffffff;
+
+  /* Status */
+  --color-status-success: #59db40;
+  --color-status-success-translucent: #59db40;
+  --color-status-danger: #f42b5e;
+  --color-status-danger-translucent: #f42b5e;
+  --color-status-warning: #eac50d;
+  --color-status-warning-translucent: #eac50d;
+
+  /* Fill */
+  --color-fill-primary: #f3f4f5;
+  --color-fill-secondary: #e9eaed;
+  --color-fill-tertiary: #dddfe3;
+  --color-fill-invert: #1b1d22;
+
+  /* Accent */
+  --color-accent-primary: #864ef6;
+  --color-accent-transparent: #f2ecfe;
+
+  /* Stroke */
+  --color-stroke-primary: #e9eaed;
+  --color-stroke-secondary: #ddefe3;
+  --color-stroke-tertiary: #8f96a3;
+
+  /* Content */
+  --color-content-primary: #2f3238;
+  --color-content-secondary: #8f96a3;
+  --color-content-tertiary: #ddefe3;
+  --color-content-invert: #ffffff;
+
+  /* Background */
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f3f4f5;
+  --color-background-tertiary: #e9eaed;
+  --color-background-quaternary: #ddefe3;
+
+  /* Grayscale */
+  --color-grayscale-0: #ffffff;
+  --color-grayscale-50: #f3f4f5;
+  --color-grayscale-100: #e9eaed;
+  --color-grayscale-150: #dee0e3;
+  --color-grayscale-200: #ddefe3;
+  --color-grayscale-300: #8f96a3;
+  --color-grayscale-400: #5b6270;
+  --color-grayscale-500: #41464f;
+  --color-grayscale-600: #2f3238;
+  --color-grayscale-700: #25272c;
+  --color-grayscale-800: #1b1d22;
+  --color-grayscale-900: #0e0f11;
+
+  /* Core */
+  --color-core-100: #f2ecfe;
+  --color-core-200: #c4a9fa;
+  --color-core-300: #864ef6;
+  --color-core-400: #7032ed;
+  --color-core-500: #52368a;
+  --color-core-600: #3e2d5f;
+
+  /* Solid */
+  --color-solid-green: #59db40;
+  --color-solid-yellow: #eac50d;
+  --color-solid-red: #f42b5e;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #000000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #ffffff;
+    --foreground: #000000;
+  }
+}
+
+/* 전체 웹사이트 배경 애니메이션 */
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(180deg);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes bubble {
+  0% {
+    transform: translateY(0) scale(0.3);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.6;
+    transform: translateY(-20px) scale(0.8);
+  }
+  80% {
+    opacity: 0.6;
+    transform: translateY(-80px) scale(1);
+  }
+  100% {
+    transform: translateY(-120px) scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes backgroundBubble {
+  0% {
+    transform: translateY(100vh) translateX(0) scale(0.3);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.4;
+    transform: translateY(90vh) translateX(0) scale(0.8);
+  }
+  85% {
+    opacity: 0.4;
+    transform: translateY(10vh) translateX(var(--bubble-x, 0)) scale(1);
+  }
+  100% {
+    transform: translateY(-50px) translateX(var(--bubble-x, 0)) scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes celebrationBubble {
+  0% {
+    transform: translateY(100vh) translateX(0) scale(0.5);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.6;
+    transform: translateY(85vh) translateX(0) scale(0.9);
+  }
+  90% {
+    opacity: 0.6;
+    transform: translateY(5vh) translateX(var(--bubble-x, 0)) scale(1.1);
+  }
+  100% {
+    transform: translateY(-100px) translateX(var(--bubble-x, 0)) scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes clickPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+.animate-bubble {
+  animation: bubble 3s ease-out infinite;
+}
+
+.animate-background-bubble {
+  animation: backgroundBubble 6s ease-out infinite;
+}
+
+.animate-celebration-bubble {
+  animation: celebrationBubble 2s ease-out infinite;
+}
+
+.click-animation {
+  animation: clickPulse 1.5s ease-in-out infinite;
+}
+
+.background-bubbles {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.background-bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(2px);
+  animation: backgroundBubble var(--bubble-duration, 8s) ease-out infinite;
+  animation-delay: var(--bubble-delay, 0s);
+}
+
+body {
+  background: #dcfce7;
+  color: var(--foreground);
+  font-family: "SBAggroOTF", "Gowun Dodum", "Noto Sans KR", sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
