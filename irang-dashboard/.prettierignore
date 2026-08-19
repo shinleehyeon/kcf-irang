@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.next/
+out/
+
+# Build outputs
+dist/
+build/
+
+# Logs
+*.log
+
+# Lock files
+package-lock.json
+yarn.lock
+
+# Environment variables
+.env*
+
+# Generated files
+.vercel/
+coverage/
+
+# Public assets
+public/ 
